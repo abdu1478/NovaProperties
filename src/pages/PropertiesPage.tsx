@@ -1,244 +1,80 @@
-import { useState, useEffect, useMemo, useRef } from "react";
-import { useSearchParams, useNavigate, useLocation } from "react-router-dom";
-
-import { Button } from "@/components/ui/button";
-import ResultsHeader from "@/components/Shared/ResultsHeader";
-import PropertyCard from "@/components/Shared/PropertyCard";
-import EmptyState from "@/components/Shared/EmptyState";
+import { useSearchParams } from "react-router-dom";
 import FilterControls from "@/components/Shared/FilterControls";
-import Pagination from "@/components/Shared/Pagination";
+import LoadError from "@/components/Shared/LoadError";
 import LoadingSkeleton from "@/components/Shared/LoadingSkeleton";
-import { useAllProperties } from "@/hooks/useAllProperties";
+import Pagination from "@/components/Shared/Pagination";
+import PropertyCard from "@/components/Shared/PropertyCard";
+import { Button } from "@/components/ui/button";
+import { useAllProperties } from "@/hooks/queries";
+import { filterListings, type ListingFilters } from "@/lib/listings";
 
-interface ErrorStateProps {
-  error: string;
-  onRetry: () => void;
-}
-
-const ErrorState = ({ error, onRetry }: ErrorStateProps) => (
-  <div className="text-center py-12">
-    <p className="text-destructive">{error}</p>
-    <Button
-      className="mt-4 bg-foreground text-background/80 cursor-pointer"
-      onClick={onRetry}
-    >
-      Retry
-    </Button>
-  </div>
-);
-
-// Moved outside component to prevent recreation on every render
-const parsePrice = (price: number | string): number => {
-  if (typeof price === "number") return price;
-  return parseFloat(price.replace(/[^0-9.]/g, "")) || 0;
-};
+const PAGE_SIZE = 9;
 
 const PropertiesPage = () => {
-  const { data, error, isLoading } = useAllProperties();
-  const [searchParams] = useSearchParams();
-  const [currentPage, setCurrentPage] = useState<number>(1);
-  const itemsPerPage = 6;
-  const navigate = useNavigate();
-  const location = useLocation();
-  const isInitialMount = useRef(true);
+  const { data, error, isPending, isFetching, refetch } = useAllProperties();
+  // The URL holds every filter, so results can be shared and the back button works.
+  const [params, setParams] = useSearchParams();
 
-  const properties = data?.data ?? [];
-  // Get initial filter from URL or default to 'buy'
-  const initialFilter = searchParams.get("type") || "buy";
-  const [activeFilter, setActiveFilter] = useState<"buy" | "rent">(
-    initialFilter as "buy" | "rent"
-  );
-
-  // Search and filter states
-  const [searchTerm, setSearchTerm] = useState(
-    searchParams.get("search") || ""
-  );
-  const [priceRange, setPriceRange] = useState(
-    searchParams.get("price") || "any"
-  );
-  const [bedrooms, setBedrooms] = useState(
-    searchParams.get("bedrooms") || "any"
-  );
-  const [sortOption, setSortOption] = useState(searchParams.get("sort") || "");
-
-  // Reset to first page when filters change
-  useEffect(() => {
-    if (isInitialMount.current) {
-      isInitialMount.current = false;
-      return;
-    }
-    setCurrentPage(1);
-  }, [activeFilter, searchTerm, priceRange, bedrooms, sortOption]);
-
-  // Reset filters when switching between buy/rent
-  useEffect(() => {
-    if (isInitialMount.current) return;
-    setPriceRange("any");
-    setBedrooms("any");
-    setSearchTerm("");
-    setSortOption("");
-    setCurrentPage(1);
-
-    navigate(`${location.pathname}?type=${activeFilter}`, { replace: true });
-  }, [activeFilter]);
-
-  // Sync URL → State
-  useEffect(() => {
-    const typeParam = searchParams.get("type") || "buy";
-    const searchParam = searchParams.get("search") || "";
-    const priceParam = searchParams.get("price") || "any";
-    const bedroomsParam = searchParams.get("bedrooms") || "any";
-    const sortParam = searchParams.get("sort") || "";
-
-    setActiveFilter(typeParam as "buy" | "rent");
-    setSearchTerm(searchParam);
-    setPriceRange(priceParam);
-    setBedrooms(bedroomsParam);
-    setSortOption(sortParam);
-  }, [searchParams]);
-
-  // Filter and sort properties
-  const filteredProperties = useMemo(() => {
-    let result = [...properties];
-
-    // Type filter
-    result = result.filter((p) =>
-      activeFilter === "buy" ? p.category === "Buy" : p.category === "Rent"
-    );
-
-    // Search term filter
-    if (searchTerm) {
-      const term = searchTerm.toLowerCase();
-      result = result.filter(
-        (property) =>
-          property.location.toLowerCase().includes(term) ||
-          (property.address?.toLowerCase().includes(term) ?? false) ||
-          (property.description?.toLowerCase().includes(term) ?? false) ||
-          (property.propertyType?.toLowerCase().includes(term) ?? false)
-      );
-    }
-
-    // Price filter
-    if (priceRange !== "any") {
-      const [min, max] = priceRange.split("-").map(Number);
-      result = result.filter((property) => {
-        const priceValue = parsePrice(property.price);
-        return max === 0
-          ? priceValue >= min
-          : priceValue >= min && priceValue <= max;
-      });
-    }
-
-    // Bedrooms filter
-    if (bedrooms !== "any") {
-      result = result.filter((property) => {
-        if (property.propertyType?.toLowerCase() === "office") return true;
-        const num = bedrooms === "4+" ? 4 : parseInt(bedrooms);
-        return property.bedrooms >= num;
-      });
-    }
-
-    // Sorting
-    if (sortOption === "price-asc") {
-      result.sort((a, b) => parsePrice(a.price) - parsePrice(b.price));
-    } else if (sortOption === "price-desc") {
-      result.sort((a, b) => parsePrice(b.price) - parsePrice(a.price));
-    } else if (sortOption === "newest") {
-      result.sort((a, b) => (b.yearBuilt || 0) - (a.yearBuilt || 0));
-    }
-
-    return result;
-  }, [properties, activeFilter, searchTerm, priceRange, bedrooms, sortOption]);
-
-  // Pagination
-  const paginatedProperties = useMemo(() => {
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    return filteredProperties.slice(startIndex, startIndex + itemsPerPage);
-  }, [filteredProperties, currentPage]);
-
-  const totalPages = Math.ceil(filteredProperties.length / itemsPerPage);
-
-  const goToPage = (page: number) => {
-    setCurrentPage(page);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  const filters: ListingFilters = {
+    category: params.get("type") === "rent" ? "rent" : "buy",
+    search: params.get("search") ?? "",
+    price: params.get("price") ?? "any",
+    bedrooms: params.get("bedrooms") ?? "any",
+    sort: params.get("sort") ?? "recommended",
   };
 
-  // Sync State → URL
-  useEffect(() => {
-    const params = new URLSearchParams();
-    params.set("type", activeFilter);
-    if (searchTerm) params.set("search", searchTerm);
-    if (priceRange !== "any") params.set("price", priceRange);
-    if (bedrooms !== "any") params.set("bedrooms", bedrooms);
-    if (sortOption) params.set("sort", sortOption);
+  const results = filterListings(data?.data ?? [], filters);
+  const totalPages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
+  const page = Math.min(totalPages, Math.max(1, Number(params.get("page")) || 1));
 
-    navigate(`${location.pathname}?${params.toString()}`, { replace: true });
-  }, [activeFilter, searchTerm, priceRange, bedrooms, sortOption]);
-
-  // Reset all filters
-  const resetFilters = () => {
-    navigate("/properties/listings", { replace: true });
-    setActiveFilter("buy");
-    setSearchTerm("");
-    setPriceRange("any");
-    setBedrooms("any");
-    setSortOption("");
+  const setFilter = (name: string, value: string) => {
+    const next = new URLSearchParams(params);
+    if (!value || value === "any" || value === "recommended") next.delete(name);
+    else next.set(name, value);
+    next.delete("page");
+    // Prices for sale and for rent are on different scales.
+    if (name === "type") next.delete("price");
+    setParams(next, { replace: true });
   };
+
+  const goToPage = (n: number) => {
+    const next = new URLSearchParams(params);
+    next.set("page", String(n));
+    setParams(next);
+    window.scrollTo({ top: 0 });
+  };
+
+  const clearFilters = () => setParams({ type: filters.category }, { replace: true });
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-7xl">
-      <div className="mb-12 text-center">
-        <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-          Find Your Perfect Property
-        </h1>
-        <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-          Discover our curated selection of properties tailored to your needs
-        </p>
-      </div>
+    <div className="wrap py-12 lg:py-16">
+      <h1 className="title-xl">{filters.category === "buy" ? "Homes for sale" : "Homes for rent"}</h1>
 
-      <FilterControls
-        activeFilter={activeFilter}
-        onFilterChange={setActiveFilter}
-        searchTerm={searchTerm}
-        onSearchChange={setSearchTerm}
-        priceRange={priceRange}
-        onPriceRangeChange={setPriceRange}
-        bedrooms={bedrooms}
-        onBedroomsChange={setBedrooms}
-        onReset={resetFilters}
-        propertyCount={filteredProperties.length}
-      />
+      <FilterControls filters={filters} onChange={setFilter} />
 
-      <ResultsHeader
-        activeFilter={activeFilter}
-        sortOption={sortOption}
-        onSortChange={setSortOption}
-      />
-
-      {isLoading ? (
+      {error ? (
+        <LoadError title="Listings did not load" message={error.message} onRetry={refetch} retrying={isFetching} />
+      ) : isPending ? (
         <LoadingSkeleton />
-      ) : error ? (
-        <ErrorState
-          error={error?.message ?? "Something went wrong"}
-          onRetry={() => window.location.reload()}
-        />
-      ) : filteredProperties.length === 0 ? (
-        <EmptyState onReset={resetFilters} />
+      ) : results.length === 0 ? (
+        <div className="rounded-xl border bg-card px-6 py-14 text-center">
+          <h2 className="text-xl">No listings match these filters</h2>
+          <p className="mt-2 text-muted-foreground">Try a wider price range or another neighbourhood.</p>
+          <Button className="mt-6" onClick={clearFilters}>
+            Clear filters
+          </Button>
+        </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {paginatedProperties.map((property) => (
+          <p className="mb-6 text-muted-foreground" role="status">
+            {results.length} {results.length === 1 ? "listing" : "listings"}
+          </p>
+          <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            {results.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((property) => (
               <PropertyCard key={property._id} property={property} />
             ))}
           </div>
-
-          {totalPages > 1 && (
-            <Pagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              onPageChange={goToPage}
-            />
-          )}
+          <Pagination currentPage={page} totalPages={totalPages} onPageChange={goToPage} />
         </>
       )}
     </div>

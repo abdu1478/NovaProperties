@@ -1,225 +1,76 @@
-import { TeamSection } from "@/components/TeamSection";
-// import { TestimonialsSection } from "@/components/TestimonialsSection";
-import { Card, CardContent } from "@/components/ui/card";
-import { Building2, Eye, History } from "lucide-react";
-import officeBuildingImage from "@/assets/office-building.jpg";
-import { useEffect, useState } from "react";
-import { fetchTestimonials, type Testimonial } from "@/utils/api";
-import TestimonialsSection from "@/components/Shared/TestimonialCard";
-import { motion } from "framer-motion";
-import AnimatedCounter from "@/components/AnimatedCounter";
+import { Link } from "react-router-dom";
+import ceoPortrait from "@/assets/ceo-portrait.jpg";
+import Testimonials from "@/components/Shared/Testimonials";
+import { Button } from "@/components/ui/button";
+import { ROUTES } from "@/constants/routes";
 
-export default function About() {
-  const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
-  useEffect(() => {
-    const getTestimonials = async () => {
-      try {
-        const data = await fetchTestimonials();
-        setTestimonials(data);
-      } catch (error) {
-        console.error("Error fetching testimonials:", error);
-      }
-    };
-    getTestimonials();
-  }, []);
-  return (
-    <div className="min-h-screen bg-background">
-      <motion.section
-        className="relative py-24 bg-gradient-to-br from-primary/5 to-secondary/10"
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 1, ease: [0.5, 1, 0.8, 1] }}
-      >
-        <div className="container mx-auto px-4">
-          <div className="max-w-5xl mx-auto text-center">
-            <motion.h1
-              className="text-4xl md:text-6xl font-bold text-foreground mb-8"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3, duration: 0.8 }}
-            >
-              About Nova Properties
-            </motion.h1>
+const AboutPage = () => (
+  <>
+    <section className="wrap grid gap-8 pt-12 pb-12 lg:grid-cols-[1.25fr_1fr] lg:items-end lg:gap-16 lg:pt-20">
+      <h1 className="title-xl">We help people settle in Addis Ababa</h1>
+      <p className="max-w-prose text-lg leading-relaxed text-muted-foreground">
+        Nova Properties lists homes and offices to buy or rent across the city. Every listing has an
+        agent who answers your questions, shows you the place, and stays with you until you have the keys.
+      </p>
+    </section>
 
-            <motion.div
-              className="space-y-6 text-lg md:text-xl text-muted-foreground leading-relaxed"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.5, duration: 0.8 }}
-            >
-              <p>
-                For over a decade, Nova Properties has been the premier partner
-                in luxury real estate, serving discerning clients across the
-                nation. We specialize in connecting visionary homeowners with
-                exceptional properties that not only meet but exceed
-                expectations, creating lasting value for generations.
-              </p>
+    <img
+      src="/office-building.webp"
+      alt="A two-storey glass-fronted office at dusk"
+      width={1920}
+      height={1080}
+      className="h-[60svh] w-full object-cover"
+    />
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto mt-10">
-                <motion.div
-                  className="bg-white/80 dark:bg-card/80 p-6 rounded-xl shadow-sm border border-border"
-                  whileHover={{ y: -5 }}
-                  transition={{ duration: 0.5, delay: 0.5 }}
-                >
-                  <div className="text-primary text-4xl font-bold mb-2">
-                    <AnimatedCounter suffix="K+" to={25} />
-                  </div>
-                  <p>Properties Sold</p>
-                </motion.div>
-
-                <motion.div
-                  className="bg-white/80 dark:bg-card/80 p-6 rounded-xl shadow-sm border border-border"
-                  whileHover={{ y: -5 }}
-                  transition={{ duration: 0.5, delay: 0.8 }}
-                >
-                  <div className="text-primary text-4xl font-bold mb-2">
-                    <AnimatedCounter prefix="$" suffix="B+" to={18} />
-                  </div>
-                  <p>Total Value Transacted</p>
-                </motion.div>
-
-                <motion.div
-                  className="bg-white/80 dark:bg-card/80 p-6 rounded-xl shadow-sm border border-border"
-                  whileHover={{ y: -5 }}
-                  transition={{ duration: 0.5, delay: 0.8 }}
-                >
-                  <div className="text-primary text-4xl font-bold mb-2">
-                    <AnimatedCounter suffix="+" to={150} />
-                  </div>
-                  <p>Expert Agents Nationwide</p>
-                </motion.div>
-              </div>
-
-              <p className="pt-6">
-                Our boutique approach combines cutting-edge market intelligence
-                with personalized service, ensuring every transaction is
-                executed with precision and care. From historic estates to
-                contemporary architectural masterpieces, we curate a portfolio
-                that represents the pinnacle of luxury living.
-              </p>
-
-              <p>
-                At Nova Properties, we don't just sell homes - we cultivate
-                communities and build legories through exceptional service,
-                integrity, and a deep understanding of the luxury lifestyle.
-              </p>
-            </motion.div>
-          </div>
+    <section className="bg-eucalyptus text-on-dark">
+      <div className="wrap grid gap-10 py-20 md:grid-cols-2 lg:gap-16 lg:py-28">
+        <div>
+          <h2 className="title-lg">What we work towards</h2>
+          <p className="mt-5 max-w-prose text-lg leading-relaxed text-on-dark-muted">
+            Buying or renting should be clear from the first visit to the last signature. We show the
+            price, the size and the real photos up front, so you only visit homes that suit you.
+          </p>
         </div>
-      </motion.section>
-
-      {/* Company Image */}
-      <section className="py-16">
-        <div className="container mx-auto px-4">
-          <div className="max-w-6xl mx-auto">
-            <img
-              src={officeBuildingImage}
-              alt="Nova Properties headquarters - modern office building"
-              className="w-full h-[400px] md:h-[500px] object-cover rounded-lg shadow-xl"
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
+        <div>
+          <h2 className="title-lg">Where we started</h2>
+          <p className="mt-5 max-w-prose text-lg leading-relaxed text-on-dark-muted">
+            Nova Properties opened in 1999 as a small agency. The team has grown since, and the way of
+            working has stayed the same: one agent, one client, one home at a time.
+          </p>
         </div>
-      </section>
+      </div>
+    </section>
 
-      {/* Vision & History */}
-      <section className="py-16 bg-muted/30">
-        <div className="container mx-auto px-4">
-          <div className="grid lg:grid-cols-2 gap-12 max-w-6xl mx-auto">
-            {/* Our Vision */}
-            <Card className="h-full">
-              <CardContent className="p-8">
-                <div className="flex items-center mb-6">
-                  <div className="p-3 bg-primary/10 rounded-lg mr-4">
-                    <Eye className="h-8 w-8 text-primary" />
-                  </div>
-                  <h2 className="text-3xl font-bold text-foreground">
-                    Our Vision
-                  </h2>
-                </div>
-                <div className="space-y-4 text-foreground leading-relaxed">
-                  <p>
-                    To revolutionize the real estate industry by setting new
-                    standards of excellence in property development, sales, and
-                    client service. We envision a future where every property
-                    transaction is a seamless, transparent, and rewarding
-                    experience.
-                  </p>
-                  <p>
-                    Our commitment extends beyond mere transactions—we aim to
-                    build lasting relationships and create communities where
-                    people thrive. Through innovative technology, sustainable
-                    practices, and unwavering integrity, we're shaping the
-                    future of real estate.
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Our History */}
-            <Card className="h-full">
-              <CardContent className="p-8">
-                <div className="flex items-center mb-6">
-                  <div className="p-3 bg-primary/10 rounded-lg mr-4">
-                    <History className="h-8 w-8 text-primary" />
-                  </div>
-                  <h2 className="text-3xl font-bold text-foreground">
-                    Our History
-                  </h2>
-                </div>
-                <div className="space-y-4 text-foreground leading-relaxed">
-                  <p>
-                    Founded in 1999, Nova Properties began as a small boutique
-                    agency with a mission to transform the real estate
-                    experience. Over 25 years, we've grown into a market leader
-                    while maintaining our core values of integrity and
-                    client-focused service.
-                  </p>
-                  <p>
-                    Our journey includes pioneering virtual property tours in
-                    2005, developing sustainable communities starting in 2010,
-                    and launching our award-winning client app in 2020. Each
-                    innovation reflects our commitment to advancing the industry
-                    while serving our clients' evolving needs.
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+    <section className="wrap grid items-center gap-10 py-20 md:grid-cols-[1fr_1.4fr] lg:gap-16 lg:py-28">
+      <img
+        src={ceoPortrait}
+        alt="Abdu Seid"
+        width={800}
+        height={1000}
+        loading="lazy"
+        className="aspect-4/5 w-full rounded-xl object-cover"
+      />
+      <figure>
+        <blockquote className="title-lg leading-tight font-semibold [font-stretch:110%]">
+          Our mission is to turn your property plans into a place you live in, with service you can rely on.
+        </blockquote>
+        <figcaption className="mt-6 text-lg">
+          <span className="font-semibold">Abdu Seid</span>
+          <span className="block text-muted-foreground">Chief Executive Officer</span>
+        </figcaption>
+        <div className="mt-10 flex flex-wrap gap-3">
+          <Button asChild size="lg">
+            <Link to={ROUTES.PROPERTIES}>See the listings</Link>
+          </Button>
+          <Button asChild size="lg" variant="outline">
+            <Link to={ROUTES.AGENTS}>Meet the agents</Link>
+          </Button>
         </div>
-      </section>
+      </figure>
+    </section>
 
-      {/* Team Section */}
-      <TeamSection />
+    <Testimonials />
+  </>
+);
 
-      {/* Testimonials Section */}
-      <TestimonialsSection testimonials={testimonials} />
-      {/* Call to Action */}
-      <section className="py-16 bg-background text-foreground">
-        <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto text-center">
-            <div className="flex justify-center mb-6">
-              <Building2 className="h-16 w-16" />
-            </div>
-            <h2 className="text-3xl md:text-4xl font-bold mb-6">
-              Ready to Find Your Dream Property?
-            </h2>
-            <p className="text-xl mb-8 opacity-90">
-              Let our experienced team guide you through your next real estate
-              journey. Contact us today for a personalized consultation.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <button className="px-8 py-3 bg-primary  text-primary-foreground font-semibold rounded-lg hover:bg-opacity-90 transition-colors">
-                Contact Us Today
-              </button>
-              <button className="px-8 py-3 border-none bg-chart-3 text-secondary-foreground font-semibold rounded-lg">
-                View Properties
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
-  );
-}
+export default AboutPage;

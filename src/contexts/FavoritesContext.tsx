@@ -1,212 +1,107 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
+  useMemo,
+  useRef,
   useState,
-  useCallback,
 } from "react";
+import { toast } from "sonner";
+import { ROUTES } from "@/constants/routes";
 import { useAuth } from "@/contexts/AuthContext";
+import type { Property } from "@/types/models";
 import {
+  deleteFavouriteProperty,
   fetchFavouriteProperties,
   setFavouriteProperty,
-  deleteFavouriteProperty,
 } from "@/utils/api";
-import type { PropertyHandler } from "Handlers";
-import { toast } from "sonner";
 
 interface FavoritesContextType {
-  favorites: PropertyHandler[];
+  favorites: Property[];
   loading: boolean;
   error: string | null;
   isFavorite: (propertyId: string) => boolean;
   toggleFavorite: (propertyId: string) => Promise<void>;
-  removeFavorite: (propertyId: string) => Promise<void>;
   refetchFavorites: () => Promise<void>;
 }
 
-const FavoritesContext = createContext<FavoritesContextType | undefined>(
-  undefined,
-);
+const FavoritesContext = createContext<FavoritesContextType | null>(null);
 
-export const FavoritesProvider: React.FC<{ children: React.ReactNode }> = ({
-  children,
-}) => {
-  const [favorites, setFavorites] = useState<PropertyHandler[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+export const FavoritesProvider = ({ children }: { children: React.ReactNode }) => {
+  const { user } = useAuth();
+  const userId = user?.id;
+  const [favorites, setFavorites] = useState<Property[]>([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [mutatingIds, setMutatingIds] = useState<string[]>([]);
-  const { user, isAuthenticated } = useAuth();
+  const saving = useRef(new Set<string>());
 
-  const fetchFavorites = useCallback(async () => {
-    if (!user) return;
-
-    const controller = new AbortController();
-
+  const refetchFavorites = useCallback(async () => {
+    setLoading(true);
     try {
-      setLoading(true);
-      const data = await fetchFavouriteProperties();
-
-      if (!controller.signal.aborted) {
-        setFavorites(data);
-        setError(null);
-      }
+      setFavorites(await fetchFavouriteProperties());
+      setError(null);
     } catch (err) {
-      if (!controller.signal.aborted) {
-        setError("Failed to load favorites");
-        console.error(err);
-      }
+      console.error(err);
+      setError("Your saved homes could not be loaded.");
     } finally {
-      if (!controller.signal.aborted) {
-        setLoading(false);
-      }
+      setLoading(false);
     }
-
-    return () => controller.abort();
-  }, [user]);
+  }, []);
 
   useEffect(() => {
-    if (isAuthenticated && user) {
-      fetchFavorites();
+    if (userId) {
+      refetchFavorites();
     } else {
       setFavorites([]);
       setLoading(false);
     }
-  }, [isAuthenticated, user, fetchFavorites]);
+  }, [userId, refetchFavorites]);
 
   const isFavorite = useCallback(
-    (propertyId: string): boolean => {
-      return favorites.some((p) => p._id === propertyId);
-    },
+    (propertyId: string) => favorites.some((p) => p._id === propertyId),
     [favorites],
   );
 
   const toggleFavorite = useCallback(
     async (propertyId: string) => {
-      if (!user || !isAuthenticated) {
-        toast.warning("Please log in to save properties", {
-          description: "You need to be logged in to manage favorites.",
-          action: {
-            label: "Login",
-            onClick: () => {
-              window.location.href = "/signin";
-            },
-          },
+      if (!userId) {
+        toast.info("Sign in to save homes", {
+          action: { label: "Sign in", onClick: () => window.location.assign(ROUTES.SIGNIN) },
         });
         return;
       }
+      if (saving.current.has(propertyId)) return;
+      saving.current.add(propertyId);
 
-      if (mutatingIds.includes(propertyId)) return;
-      setMutatingIds((prev) => [...prev, propertyId]);
-
+      const wasSaved = isFavorite(propertyId);
       try {
-        const isCurrentlyFavorite = favorites.some((p) => p._id === propertyId);
-
-        if (isCurrentlyFavorite) {
-          await deleteFavouriteProperty(user.id, propertyId);
-          setFavorites((prev) => prev.filter((p) => p._id !== propertyId));
-          toast.info("Removed from favorites", {
-            action: {
-              label: "Undo",
-              onClick: () => {
-                setFavorites((prev) => [
-                  ...prev,
-                  { _id: propertyId } as PropertyHandler,
-                ]);
-                toast.success("Added back to favorites", {
-                  closeButton: true,
-                });
-              },
-            },
-          });
-        } else {
-          if (!favorites.some((p) => p._id === propertyId)) {
-            await setFavouriteProperty(user.id, propertyId);
-            setFavorites((prev) => [
-              ...prev,
-              { _id: propertyId } as PropertyHandler,
-            ]);
-            toast.success("Added to favorites", {
-              closeButton: true,
-            });
-          } else {
-            toast.warning("Property is already in your favorites");
-          }
-        }
+        setFavorites(
+          wasSaved
+            ? await deleteFavouriteProperty(propertyId)
+            : await setFavouriteProperty(propertyId),
+        );
+        toast.success(wasSaved ? "Removed from saved homes" : "Saved");
       } catch (err) {
-        toast.error("Failed to update favorites", {
-          closeButton: true,
-        });
         console.error(err);
-        fetchFavorites();
+        toast.error("That change was not saved. Please try again.");
       } finally {
-        setMutatingIds((prev) => prev.filter((id) => id !== propertyId));
+        saving.current.delete(propertyId);
       }
     },
-    [user, isAuthenticated, favorites, fetchFavorites],
-  );
-  const removeFavorite = useCallback(
-    async (propertyId: string) => {
-      if (!user || !isAuthenticated) {
-        toast.warning("Please log in to manage favorites");
-        return;
-      }
-
-      if (mutatingIds.includes(propertyId)) return;
-      setMutatingIds((prev) => [...prev, propertyId]);
-
-      try {
-        await deleteFavouriteProperty(user.id, propertyId);
-        setFavorites((prev) => prev.filter((p) => p._id !== propertyId));
-        toast.success("Removed from favorites", {
-          action: {
-            label: "Undo",
-            onClick: () => {
-              setFavorites((prev) => [
-                ...prev,
-                { _id: propertyId } as PropertyHandler,
-              ]);
-              toast.success("Added back to favorites");
-            },
-          },
-        });
-      } catch (err) {
-        toast.error("Failed to remove favorite", {
-          closeButton: true,
-        });
-        console.error(err);
-        fetchFavorites();
-      } finally {
-        setMutatingIds((prev) => prev.filter((id) => id !== propertyId));
-      }
-    },
-    [user, isAuthenticated, fetchFavorites],
+    [userId, isFavorite],
   );
 
-  const refetchFavorites = useCallback(async () => {
-    await fetchFavorites();
-  }, [fetchFavorites]);
-
-  const value = {
-    favorites,
-    loading,
-    error,
-    isFavorite,
-    toggleFavorite,
-    removeFavorite,
-    refetchFavorites,
-  };
-
-  return (
-    <FavoritesContext.Provider value={value}>
-      {children}
-    </FavoritesContext.Provider>
+  const value = useMemo(
+    () => ({ favorites, loading, error, isFavorite, toggleFavorite, refetchFavorites }),
+    [favorites, loading, error, isFavorite, toggleFavorite, refetchFavorites],
   );
+
+  return <FavoritesContext.Provider value={value}>{children}</FavoritesContext.Provider>;
 };
 
-export const useFavorites = (): FavoritesContextType => {
+export const useFavorites = () => {
   const context = useContext(FavoritesContext);
-  if (!context) {
-    throw new Error("useFavorites must be used within a FavoritesProvider");
-  }
+  if (!context) throw new Error("useFavorites must be used within a FavoritesProvider");
   return context;
 };

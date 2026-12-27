@@ -1,4 +1,4 @@
-import { Button } from "../ui/button";
+import { Button } from "@/components/ui/button";
 
 interface PaginationProps {
   currentPage: number;
@@ -6,57 +6,34 @@ interface PaginationProps {
   onPageChange: (page: number) => void;
 }
 
-const Pagination = ({
-  currentPage,
-  totalPages,
-  onPageChange,
-}: PaginationProps) => {
+const Pagination = ({ currentPage, totalPages, onPageChange }: PaginationProps) => {
   if (totalPages <= 1) return null;
 
+  // Up to five page numbers, centred on the current page where possible.
+  const count = Math.min(5, totalPages);
+  const first = Math.max(1, Math.min(currentPage - 2, totalPages - count + 1));
+
   return (
-    <div className="mt-12 flex justify-center items-center gap-2">
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => onPageChange(currentPage - 1)}
-        disabled={currentPage === 1}
-      >
+    <nav aria-label="Pages" className="mt-14 flex items-center justify-center gap-2">
+      <Button variant="outline" onClick={() => onPageChange(currentPage - 1)} disabled={currentPage === 1}>
         Previous
       </Button>
-
-      {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
-        let pageNumber: number;
-
-        if (currentPage <= 3) {
-          pageNumber = i + 1;
-        } else if (currentPage > totalPages - 3) {
-          pageNumber = totalPages - (4 - i);
-        } else {
-          pageNumber = currentPage - 2 + i;
-        }
-
-        return (
-          <Button
-            key={pageNumber}
-            variant={currentPage === pageNumber ? "default" : "outline"}
-            size="sm"
-            onClick={() => onPageChange(pageNumber)}
-            disabled={pageNumber < 1 || pageNumber > totalPages}
-          >
-            {pageNumber}
-          </Button>
-        );
-      })}
-
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => onPageChange(currentPage + 1)}
-        disabled={currentPage === totalPages}
-      >
+      {Array.from({ length: count }, (_, i) => first + i).map((n) => (
+        <Button
+          key={n}
+          size="icon"
+          variant={n === currentPage ? "default" : "ghost"}
+          aria-current={n === currentPage ? "page" : undefined}
+          aria-label={`Page ${n}`}
+          onClick={() => onPageChange(n)}
+        >
+          {n}
+        </Button>
+      ))}
+      <Button variant="outline" onClick={() => onPageChange(currentPage + 1)} disabled={currentPage === totalPages}>
         Next
       </Button>
-    </div>
+    </nav>
   );
 };
 

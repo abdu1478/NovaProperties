@@ -19,5 +19,9 @@ export default tseslint.config([
       ecmaVersion: 2020,
       globals: globals.browser,
     },
+    rules: {
+      // Contexts export their hook beside the provider; it only costs a full reload in dev.
+      'react-refresh/only-export-components': 'off',
+    },
   },
 ])
