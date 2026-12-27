@@ -1,3 +1,6 @@
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -5,160 +8,102 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import type { ListingFilters } from "@/lib/listings";
 import { formatPrice } from "@/utils/formatPrice";
-import { Input } from "../ui/input";
-import { Button } from "../ui/button";
 
-interface FilterControlsProps {
-  activeFilter: "buy" | "rent";
-  onFilterChange: (value: "buy" | "rent") => void;
-  searchTerm: string;
-  onSearchChange: (value: string) => void;
-  priceRange: string;
-  onPriceRangeChange: (value: string) => void;
-  bedrooms: string;
-  onBedroomsChange: (value: string) => void;
-  onReset: () => void;
-  propertyCount: number;
+type Option = { value: string; label: string };
+
+const priceOptions = (steps: number[]): Option[] => [
+  { value: "any", label: "Any price" },
+  { value: `0-${steps[0]}`, label: `Under ${formatPrice(steps[0])}` },
+  ...steps.slice(1).map((max, i) => ({
+    value: `${steps[i]}-${max}`,
+    label: `${formatPrice(steps[i])} to ${formatPrice(max)}`,
+  })),
+  { value: `${steps[steps.length - 1]}-0`, label: `Over ${formatPrice(steps[steps.length - 1])}` },
+];
+
+const PRICES = {
+  buy: priceOptions([7_000_000, 15_000_000, 30_000_000]),
+  rent: priceOptions([20_000, 40_000, 80_000]),
+};
+
+const BEDROOMS: Option[] = [
+  { value: "any", label: "Any" },
+  { value: "1", label: "1 or more" },
+  { value: "2", label: "2 or more" },
+  { value: "3", label: "3 or more" },
+  { value: "4", label: "4 or more" },
+];
+
+const SORTS: Option[] = [
+  { value: "recommended", label: "Recommended" },
+  { value: "price-asc", label: "Lowest price" },
+  { value: "price-desc", label: "Highest price" },
+  { value: "newest", label: "Newest building" },
+];
+
+interface FilterSelectProps {
+  id: string;
+  label: string;
+  value: string;
+  options: Option[];
+  onChange: (value: string) => void;
 }
 
-const FilterControls = ({
-  activeFilter,
-  onFilterChange,
-  searchTerm,
-  onSearchChange,
-  priceRange,
-  onPriceRangeChange,
-  bedrooms,
-  onBedroomsChange,
-  onReset,
-  propertyCount,
-}: FilterControlsProps) => {
-  const getPriceOptions = () => {
-    const baseOptions = [
-      { value: "any", label: "Any Price" },
-      { value: "0-3000000", label: `Under ${formatPrice(3000000)}` },
-      {
-        value: "3000000-7000000",
-        label: `${formatPrice(3000000)} - ${formatPrice(7000000)}`,
-      },
-      {
-        value: "7000000-15000000",
-        label: `${formatPrice(7000000)} - ${formatPrice(15000000)}`,
-      },
-      {
-        value: "15000000-30000000",
-        label: `${formatPrice(15000000)} - ${formatPrice(30000000)}`,
-      },
-      { value: "30000000-0", label: `${formatPrice(30000000)}+` },
-    ];
+const FilterSelect = ({ id, label, value, options, onChange }: FilterSelectProps) => (
+  <div className="grid gap-2">
+    <Label htmlFor={id}>{label}</Label>
+    <Select value={options.some((o) => o.value === value) ? value : options[0].value} onValueChange={onChange}>
+      <SelectTrigger id={id} className="w-full">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {options.map((o) => (
+          <SelectItem key={o.value} value={o.value}>
+            {o.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  </div>
+);
 
-    if (activeFilter === "rent") {
-      return [
-        baseOptions[0],
-        { value: "0-10000", label: `Under ${formatPrice(10000)}` },
-        {
-          value: "10000-20000",
-          label: `${formatPrice(10000)} - ${formatPrice(20000)}`,
-        },
-        {
-          value: "20000-40000",
-          label: `${formatPrice(20000)} - ${formatPrice(40000)}`,
-        },
-        { value: "40000-0", label: `${formatPrice(40000)}+` },
-      ];
-    }
-    return baseOptions;
-  };
+interface FilterControlsProps {
+  filters: ListingFilters;
+  onChange: (name: string, value: string) => void;
+}
 
-  return (
-    <div className="bg-card rounded-xl shadow-sm p-6 mb-8 border border-border">
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-[repeat(auto-fit,_minmax(200px,_1fr))] gap-4 items-end">
-        <div>
-          <label className="block text-sm font-medium text-muted-foreground mb-2">
-            Property Type
-          </label>
-          <Tabs
-            value={activeFilter}
-            onValueChange={(value) => onFilterChange(value as "buy" | "rent")}
-            className="w-full"
-          >
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="buy">Buy</TabsTrigger>
-              <TabsTrigger value="rent">Rent</TabsTrigger>
-            </TabsList>
-          </Tabs>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-muted-foreground mb-2">
-            Search Location
-          </label>
-          <Input
-            placeholder="City, Neighborhood, or ZIP"
-            value={searchTerm}
-            onChange={(e) => onSearchChange(e.target.value)}
-          />
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-muted-foreground mb-2">
-            Price Range
-          </label>
-          <Select value={priceRange} onValueChange={onPriceRangeChange}>
-            <SelectTrigger className="truncate w-full max-w-[200px]">
-              <SelectValue placeholder="Select range" className="truncate" />
-            </SelectTrigger>
-            <SelectContent>
-              {getPriceOptions().map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  <span
-                    title={option.label}
-                    className="truncate block max-w-[220px]"
-                  >
-                    {option.label}
-                  </span>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-muted-foreground mb-2">
-            Bedrooms
-          </label>
-          <Select value={bedrooms} onValueChange={onBedroomsChange}>
-            <SelectTrigger className="truncate w-full max-w-[200px]">
-              <SelectValue placeholder="Any bedrooms" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="any">Any</SelectItem>
-              <SelectItem value="1">1 Bedroom</SelectItem>
-              <SelectItem value="2">2 Bedrooms</SelectItem>
-              <SelectItem value="3">3 Bedrooms</SelectItem>
-              <SelectItem value="4+">4+ Bedrooms</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
-
-      <div className="mt-4 flex justify-between items-center">
-        <div className="text-sm text-muted-foreground">
-          {propertyCount} properties found
-        </div>
+const FilterControls = ({ filters, onChange }: FilterControlsProps) => (
+  <div className="my-10 border-y py-6">
+    <div className="mb-6 flex gap-2" role="group" aria-label="Buy or rent">
+      {(["buy", "rent"] as const).map((type) => (
         <Button
-          variant="ghost"
-          size="sm"
-          className="text-background/90 cursor-pointer bg-destructive"
-          onClick={onReset}
+          key={type}
+          variant={filters.category === type ? "default" : "outline"}
+          aria-pressed={filters.category === type}
+          onClick={() => onChange("type", type)}
         >
-          Clear Filters
+          {type === "buy" ? "Buy" : "Rent"}
         </Button>
-      </div>
+      ))}
     </div>
-  );
-};
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1.4fr_1.4fr_1fr_1fr]">
+      <div className="grid gap-2">
+        <Label htmlFor="search">Neighbourhood or type</Label>
+        <Input
+          id="search"
+          type="search"
+          placeholder="Bole, villa, office"
+          value={filters.search}
+          onChange={(e) => onChange("search", e.target.value)}
+        />
+      </div>
+      <FilterSelect id="price" label="Price" value={filters.price} options={PRICES[filters.category]} onChange={(v) => onChange("price", v)} />
+      <FilterSelect id="bedrooms" label="Bedrooms" value={filters.bedrooms} options={BEDROOMS} onChange={(v) => onChange("bedrooms", v)} />
+      <FilterSelect id="sort" label="Sort by" value={filters.sort} options={SORTS} onChange={(v) => onChange("sort", v)} />
+    </div>
+  </div>
+);
 
 export default FilterControls;
