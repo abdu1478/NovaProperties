@@ -1,169 +1,80 @@
 import axios from "axios";
-import type {
-  PropertyHandler,
-  AgentHandler,
-  TestimonialHandler,
-} from "Handlers";
-
 import { supabase } from "@/Services/supabase";
+import type { Agent, ContactMessage, Property, Testimonial } from "@/types/models";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
-export const fetchFeaturedProperties = async (): Promise<PropertyHandler[]> => {
+/** Turns any request failure into an Error whose message can be shown to a visitor. */
+const toError = (err: unknown, fallback: string): Error => {
+  if (axios.isAxiosError(err)) {
+    if (err.response) return new Error(err.response.data?.message || fallback);
+    if (err.request) return new Error("Network error. Please check your connection.");
+  }
+  return err instanceof Error ? err : new Error(fallback);
+};
+
+const get = async <T>(path: string, fallback: string): Promise<T> => {
   try {
-    const response = await axios.get<PropertyHandler[]>(
-      `${API_BASE_URL}/properties/featured`,
-    );
-    return response.data;
+    const { data } = await axios.get<T>(`${API_BASE_URL}${path}`);
+    return data;
   } catch (err) {
-    let errorMessage = "Failed to fetch properties. Please try again later.";
-
-    if (axios.isAxiosError(err)) {
-      if (err.response) {
-        errorMessage =
-          err.response.data?.message ||
-          `Server error: ${err.response.status} ${err.response.statusText}`;
-      } else if (err.request) {
-        errorMessage = "Network error. Please check your connection.";
-      }
-    } else if (err instanceof Error) {
-      errorMessage = err.message;
-    }
-
-    throw new Error(errorMessage);
+    throw toError(err, fallback);
   }
 };
 
-export const fetchAllProperties = async (): Promise<{
-  data: PropertyHandler[];
-  total: number;
-}> => {
-  try {
-    const response = await axios.get(`${API_BASE_URL}/properties`, {});
-    return response.data;
-  } catch (err) {
-    let errorMessage = "Failed to fetch properties. Please try again later.";
-
-    if (axios.isAxiosError(err)) {
-      if (err.response) {
-        errorMessage =
-          err.response.data?.message ||
-          `Server error: ${err.response.status} ${err.response.statusText}`;
-      } else if (err.request) {
-        errorMessage = "Network error. Please check your connection.";
-      }
-    } else if (err instanceof Error) {
-      errorMessage = err.message;
-    }
-
-    throw new Error(errorMessage);
-  }
-};
-
-export const fetchAgents = async (): Promise<AgentHandler[]> => {
-  const response = await axios.get(`${API_BASE_URL}/agents`);
-  return response.data;
-};
-
-export const fetchTestimonials = async (): Promise<TestimonialHandler[]> => {
-  const response = await axios.get(`${API_BASE_URL}/testimonials`);
-
-  return response.data;
-};
-export const fetchIndividualProperty = async (
-  id: string,
-): Promise<PropertyHandler> => {
-  const response = await axios.get(`${API_BASE_URL}/properties/${id}`);
-  return response.data;
-};
-
-export const fetchAgentById = async (id: string): Promise<AgentHandler> => {
-  const response = await axios.get(`${API_BASE_URL}/agents/${id}`);
-  return response.data;
-};
-
-export const fetchFavouriteProperties = async (): Promise<
-  PropertyHandler[]
-> => {
+const authHeaders = async () => {
   const {
     data: { session },
   } = await supabase.auth.getSession();
-
-  if (!session?.access_token) {
-    throw new Error("Not authenticated");
-  }
-
-  const response = await axios.get(`${API_BASE_URL}/users/favourites`, {
-    headers: {
-      Authorization: `Bearer ${session.access_token}`,
-    },
-  });
-
-  return response.data;
+  if (!session?.access_token) throw new Error("Not authenticated");
+  return { headers: { Authorization: `Bearer ${session.access_token}` } };
 };
 
-export const setFavouriteProperty = async (
-  userId: string,
-  propertyId: string,
-) => {
-    const { data: { session } } = await supabase.auth.getSession();
+// The API returns 14 listings unless asked for more, and 50 at most.
+export const fetchAllProperties = () =>
+  get<{ data: Property[]; total: number }>("/properties?limit=50", "Listings could not be loaded.");
 
-  if (!session?.access_token) throw new Error("Not authenticated");
+export const fetchFeaturedProperties = () =>
+  get<Property[]>("/properties/featured", "Listings could not be loaded.");
 
-  const response = await axios.post(`${API_BASE_URL}/users/favourites`, 
+export const fetchIndividualProperty = (id: string) =>
+  get<Property>(`/properties/${id}`, "This listing could not be loaded.");
+
+export const fetchAgents = () => get<Agent[]>("/agents", "Agents could not be loaded.");
+
+export const fetchAgentById = (id: string) =>
+  get<Agent>(`/agents/${id}`, "This agent could not be loaded.");
+
+export const fetchTestimonials = () =>
+  get<Testimonial[]>("/testimonials", "Reviews could not be loaded.");
+
+export const fetchFavouriteProperties = async (): Promise<Property[]> => {
+  const { data } = await axios.get(`${API_BASE_URL}/users/favourites`, await authHeaders());
+  return data;
+};
+
+export const setFavouriteProperty = async (propertyId: string): Promise<Property[]> => {
+  const { data } = await axios.post(
+    `${API_BASE_URL}/users/favourites`,
     { propertyId },
-    {
-      headers: {
-        Authorization: `Bearer ${session.access_token}`,
-      },
-    }
+    await authHeaders(),
   );
-
-  return response.data;
+  return data.favourites;
 };
 
-export const deleteFavouriteProperty = async (
-  userId: string,
-  propertyId: string,
-) => {
-  const { data: { session } } = await supabase.auth.getSession();
-
-  if (!session?.access_token) throw new Error("Not authenticated");
-
-
-  const response = await axios.delete(`${API_BASE_URL}/users/favourites/${propertyId}`,
-    {
-      headers: {
-        Authorization: `Bearer ${session.access_token}`,
-      },
-    }
+export const deleteFavouriteProperty = async (propertyId: string): Promise<Property[]> => {
+  const { data } = await axios.delete(
+    `${API_BASE_URL}/users/favourites/${propertyId}`,
+    await authHeaders(),
   );
-  return response.data;
+  return data.favourites;
 };
 
-export async function submitUserMessage(data: {
-  fullName: string;
-  email: string;
-  phone: string;
-  message: string;
-  propertyId?: string;
-  sourcePage?: string;
-  userId?: string;
-  subject: string;
-}) {
+export const submitUserMessage = async (message: ContactMessage) => {
   try {
-    const response = await axios.post(`${API_BASE_URL}/contact`, data, {
-      headers: {
-        "Content-Type": "application/json",
-      },
-      withCredentials: true,
-    });
-
-    return response.data;
-  } catch (err: any) {
-    console.error("Contact form error:", err);
-    throw new Error(
-      err.response?.data?.message || "Message submission failed.",
-    );
+    const { data } = await axios.post(`${API_BASE_URL}/contact`, message);
+    return data;
+  } catch (err) {
+    throw toError(err, "Your message could not be sent. Please try again.");
   }
-}
+};

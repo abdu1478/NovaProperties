@@ -3,10 +3,8 @@ Allow: /
 
 # Auth and personal pages — no indexing
 Disallow: /auth/
-Disallow: /auth/callback
-Disallow: /sign-in
 Disallow: /signin
 Disallow: /signup
-Disallow: /favorites
+Disallow: /favorite
 
 Sitemap: https://nova-properties-rho.vercel.app/sitemap.xml

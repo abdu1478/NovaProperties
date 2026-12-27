@@ -1,76 +1,55 @@
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react-swc";
 import path from "path";
-import { VitePWA } from "vite-plugin-pwa";
 import tailwindcss from "@tailwindcss/vite";
-import { visualizer } from "rollup-plugin-visualizer";
+import react from "@vitejs/plugin-react-swc";
+import { defineConfig } from "vite";
+import { VitePWA } from "vite-plugin-pwa";
 
-// https://vitejs.dev/config/
 export default defineConfig({
-  // server: {
-  //   proxy: {
-  //     "/api": {
-  //       target: "https://realestate-backend-ixih.onrender.com",
-  //       changeOrigin: true,
-  //       secure: false,
-  //       rewrite: (path) => path.replace(/^\/api/, ""),
-  //     },
-  //   },
-  // },
   resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
-    },
+    alias: { "@": path.resolve(__dirname, "./src") },
   },
   build: {
-    minify: "terser",
-    sourcemap: false,
     rollupOptions: {
       output: {
         manualChunks: {
-          react: ["react", "react-dom"],
-          ui: ["framer-motion", "@headlessui/react"],
-          vendor: ["axios", "react-router-dom"],
+          react: ["react", "react-dom", "react-router-dom"],
+          supabase: ["@supabase/supabase-js"],
         },
       },
     },
   },
   plugins: [
-    visualizer({ open: true }),
     react(),
     tailwindcss(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: [
-        "favicon.svg",
-        "robots.txt",
-        "apple-touch-icon.png",
-        "icons/*.webp",
-      ],
+      manifest: {
+        name: "Nova Properties",
+        short_name: "Nova",
+        theme_color: "#0f3b30",
+        background_color: "#f0f5f3",
+        icons: [{ src: "/favIcon.svg", sizes: "any", type: "image/svg+xml" }],
+      },
       workbox: {
-        globPatterns: ["**/*.{js,css,html,ico,png,svg,webp}"],
+        globPatterns: ["**/*.{js,css,html,svg,woff2}"],
+        navigateFallbackDenylist: [/^\/sitemap\.xml/, /^\/api\//],
         runtimeCaching: [
           {
-            urlPattern: /\.(?:png|jpg|jpeg|svg|webp)$/,
+            urlPattern: /\.(?:png|jpg|jpeg|webp)$/,
             handler: "CacheFirst",
             options: {
               cacheName: "image-cache",
-              expiration: {
-                maxEntries: 100,
-                maxAgeSeconds: 60 * 60 * 24 * 30,
-              },
+              expiration: { maxEntries: 100, maxAgeSeconds: 60 * 60 * 24 * 30 },
             },
           },
           {
-            urlPattern: ({ url }) => url.pathname.startsWith("/api/"),
+            // Listings stay readable offline. Signed-in data is never stored.
+            urlPattern: ({ url }) => /\/api\/(properties|agents|testimonials)/.test(url.pathname),
             handler: "NetworkFirst",
             options: {
-              cacheName: "api-cache",
-              networkTimeoutSeconds: 10,
-              expiration: {
-                maxEntries: 50,
-                maxAgeSeconds: 60 * 5,
-              },
+              cacheName: "listings-cache",
+              expiration: { maxEntries: 50, maxAgeSeconds: 60 * 60 * 24 },
+              cacheableResponse: { statuses: [200] },
             },
           },
         ],
