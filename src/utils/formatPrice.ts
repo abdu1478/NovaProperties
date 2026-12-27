@@ -1,28 +1,11 @@
-export const formatPrice = (
-  value: number | string,
-  currency: string = "ETB"
-) => {
-  const numericValue = typeof value === "string" ? parseFloat(value) : value;
+/** Prices are stored as numbers or as text such as "12,000,000" or "ETB 12,000,000". */
+export const parsePrice = (value: number | string): number =>
+  typeof value === "number" ? value : parseFloat(value.replace(/[^0-9.]/g, "")) || 0;
 
-  return new Intl.NumberFormat("en-US", {
+export const formatPrice = (value: number | string, currency = "ETB") =>
+  new Intl.NumberFormat("en-US", {
     style: "currency",
     currency,
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
-  }).format(numericValue);
-};
-export const formatPriceWithDecimals = (
-  value: number | string,
-  currency: string = "ETB",
-  minimumFractionDigits: number = 2,
-  maximumFractionDigits: number = 2
-) => {
-  const numericValue = typeof value === "string" ? parseFloat(value) : value;
-
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency,
-    minimumFractionDigits,
-    maximumFractionDigits,
-  }).format(numericValue);
-};
+  }).format(parsePrice(value));

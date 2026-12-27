@@ -1,3 +1,5 @@
+import { COMPANY } from "@/constants/company";
+
 const siteUrl =
   import.meta.env.VITE_FRONTEND_URL ?? "https://nova-properties-rho.vercel.app";
 
@@ -7,7 +9,6 @@ export const routeMeta = {
     description:
       "Find your dream home in Addis Ababa with Nova Properties. Explore premium apartments, houses, and commercial spaces tailored to your lifestyle.",
     canonical: siteUrl,
-    ogImage: `${siteUrl}/og-home.jpg`,
   },
 
   PROPERTIES: {
@@ -15,12 +16,6 @@ export const routeMeta = {
     description:
       "Discover curated listings of houses, apartments, and commercial real estate for sale and rent across Addis Ababa.",
     canonical: `${siteUrl}/properties/listings`,
-  },
-
-  PROPERTY_DETAIL: {
-    title: "Property Details | Premium Homes by Nova Properties",
-    description:
-      "Explore full property details including photos, pricing, and amenities. Schedule a viewing with our real estate experts today.",
   },
 
   AGENTS: {
@@ -40,7 +35,7 @@ export const routeMeta = {
     title: "About Nova Properties | Ethiopia's Trusted Real Estate Firm",
     description:
       "Learn about Nova Properties' mission, team, and commitment to excellence in the Ethiopian real estate market.",
-    canonical: `${siteUrl}/about`,
+    canonical: `${siteUrl}/about-us`,
   },
 
   CONTACT: {
@@ -48,46 +43,34 @@ export const routeMeta = {
     description:
       "Get in touch with Nova Properties for real estate inquiries, appointments, and consultations. We're here to help you find the perfect property.",
     canonical: `${siteUrl}/contact`,
-    ogImage: `${siteUrl}/og-contact.jpg`,
     structuredData: {
       "@context": "https://schema.org",
       "@type": "RealEstateAgent",
       name: "Nova Properties",
-      image: `${siteUrl}/logo.png`,
+      image: `${siteUrl}/favIcon.svg`,
       url: siteUrl,
-      telephone: "+251974525193",
+      telephone: COMPANY.phone,
       address: {
         "@type": "PostalAddress",
-        streetAddress: "Airport Road",
+        streetAddress: COMPANY.address[0],
         addressLocality: "Addis Ababa",
         addressRegion: "AA",
         postalCode: "1000",
         addressCountry: "ET",
       },
-      geo: {
-        "@type": "GeoCoordinates",
-
-        latitude: 9.0054,
-        longitude: 38.7636,
-      },
       openingHoursSpecification: [
         {
           "@type": "OpeningHoursSpecification",
           dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-          opens: "08:30",
+          opens: "08:00",
           closes: "17:00",
         },
         {
           "@type": "OpeningHoursSpecification",
           dayOfWeek: "Saturday",
           opens: "10:00",
-          closes: "13:00",
+          closes: "16:00",
         },
-      ],
-      sameAs: [
-        "https://facebook.com/novaproperties",
-        "https://instagram.com/novaproperties",
-        "https://linkedin.com/company/novaproperties",
       ],
     },
   },
@@ -118,27 +101,6 @@ export const routeMeta = {
   NOT_FOUND: {
     title: "404 - Page Not Found | Nova Properties",
     description: "Sorry, the page you're looking for doesn't exist.",
-    robots: "noindex, nofollow",
-  },
-
-  PRIVACY_POLICY: {
-    title: "Privacy Policy | Nova Properties",
-    description:
-      "Read Nova Properties' privacy policy to understand how we collect, use, and protect your personal information.",
-    canonical: `${siteUrl}/privacy-policy`,
-  },
-
-  TERMS_OF_SERVICE: {
-    title: "Terms of Service | Nova Properties",
-    description:
-      "Review the terms and conditions for using Nova Properties' services.",
-    canonical: `${siteUrl}/terms-of-service`,
-  },
-
-  FALLBACK: {
-    title: "Nova Properties | Something Went Wrong",
-    description:
-      "An unexpected error occurred. Please try again later or contact support.",
     robots: "noindex, nofollow",
   },
 };

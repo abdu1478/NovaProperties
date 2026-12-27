@@ -1,96 +1,36 @@
-import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { createClient } from "@supabase/supabase-js";
-
 const SITE_URL = "https://nova-properties-rho.vercel.app";
+const API_URL = process.env.VITE_API_BASE_URL;
 
-const staticRoutes = [
-  { url: "/", priority: "1.0", changefreq: "daily" },
-  { url: "/properties/listings", priority: "0.9", changefreq: "daily" },
-  { url: "/agents", priority: "0.8", changefreq: "weekly" },
-  { url: "/about", priority: "0.7", changefreq: "monthly" },
-  { url: "/contact", priority: "0.7", changefreq: "monthly" },
-  { url: "/privacy-policy", priority: "0.3", changefreq: "yearly" },
-  { url: "/terms-of-service", priority: "0.3", changefreq: "yearly" },
-];
+const PAGES = ["/", "/properties/listings", "/agents", "/about-us", "/contact"];
 
-function buildUrl(
-  path: string,
-  priority: string,
-  changefreq: string,
-  lastmod?: string,
-) {
-  return `
-  <url>
-    <loc>${SITE_URL}${path}</loc>
-    <lastmod>${lastmod ?? new Date().toISOString().split("T")[0]}</lastmod>
-    <changefreq>${changefreq}</changefreq>
-    <priority>${priority}</priority>
-  </url>`.trim();
-}
-
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+const fetchIds = async (path: string): Promise<string[]> => {
   try {
-    const supabase = createClient(
-      process.env.VITE_SUPABASE_URL!,
+    const res = await fetch(`${API_URL}${path}`, { signal: AbortSignal.timeout(8000) });
+    if (!res.ok) return [];
+    const body = await res.json();
+    return (body.data ?? body).map((item: { _id: string }) => item._id);
+  } catch {
+    // The API may be asleep. The fixed pages are still worth listing.
+    return [];
+  }
+};
 
-      process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    );
+export async function GET() {
+  const [listings, agents] = await Promise.all([fetchIds("/properties?limit=50"), fetchIds("/agents")]);
+  const paths = [
+    ...PAGES,
+    ...listings.map((id) => `/properties/listings/${id}`),
+    ...agents.map((id) => `/agents/${id}`),
+  ];
 
-    const { data: properties } = await supabase
-      .from("properties")
-      .select("_id, updatedAt")
-      .eq("published", true);
-
-    const { data: agents } = await supabase
-      .from("agents")
-      .select("_id, updatedAt");
-
-    const staticEntries = staticRoutes.map(({ url, priority, changefreq }) =>
-      buildUrl(url, priority, changefreq),
-    );
-
-    const propertyEntries = (properties ?? []).map((p) =>
-      buildUrl(
-        `/properties/${p._id}`,
-        "0.8",
-        "weekly",
-        p.updatedAt
-          ? new Date(p.updatedAt).toISOString().split("T")[0]
-          : undefined,
-      ),
-    );
-
-    const agentEntries = (agents ?? []).map((a) =>
-      buildUrl(
-        `/agents/${a._id}`,
-        "0.6",
-        "monthly",
-        a.updatedAt
-          ? new Date(a.updatedAt).toISOString().split("T")[0]
-          : undefined,
-      ),
-    );
-
-    const allEntries = [
-      ...staticEntries,
-      ...propertyEntries,
-      ...agentEntries,
-    ].join("\n");
-
-    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${allEntries}
+${paths.map((path) => `  <url><loc>${SITE_URL}${path}</loc></url>`).join("\n")}
 </urlset>`;
 
-    res.setHeader("Content-Type", "application/xml");
-
-    res.setHeader(
-      "Cache-Control",
-      "s-maxage=3600, stale-while-revalidate=86400",
-    );
-    res.status(200).send(xml);
-  } catch (error) {
-    console.error("Sitemap generation failed:", error);
-    res.status(500).send("Failed to generate sitemap");
-  }
+  // Keep a full sitemap for a day, but retry soon when the listings are missing.
+  const maxAge = listings.length ? 86400 : 300;
+  return new Response(xml, {
+    headers: { "Content-Type": "application/xml", "Cache-Control": `s-maxage=${maxAge}` },
+  });
 }
