@@ -15,9 +15,9 @@ const AgentsPage = () => {
   );
 
   return (
-    <div className="wrap py-12 lg:py-16">
+    <div className="wrap py-12 md:py-20">
       <h1 className="title-xl">Our agents</h1>
-      <p className="mt-4 max-w-xl text-lg text-muted-foreground">
+      <p className="mt-4 max-w-xl text-xl text-muted-foreground">
         Each listing has one agent who knows the home and shows you around it.
       </p>
 
@@ -27,7 +27,7 @@ const AgentsPage = () => {
         placeholder="Name, specialty or language"
         value={search}
         onChange={(e) => setSearch(e.target.value)}
-        className="my-10 max-w-md"
+        className="my-10 max-w-md rounded-full border-0 bg-muted px-5"
       />
 
       {error ? (
@@ -37,7 +37,7 @@ const AgentsPage = () => {
       ) : matches.length === 0 ? (
         <p className="py-10 text-lg text-muted-foreground">No agent matches that search.</p>
       ) : (
-        <div className="grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-5 gap-y-12 lg:grid-cols-4">
           {matches.map((agent) => (
             <AgentCard key={agent._id} agent={agent} />
           ))}

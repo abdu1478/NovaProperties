@@ -10,7 +10,7 @@ const FavouritesPage = () => {
   const { favorites, loading, error, refetchFavorites } = useFavorites();
 
   return (
-    <div className="wrap py-12 lg:py-16">
+    <div className="wrap py-12 md:py-20 min-h-[70svh]">
       <h1 className="title-xl mb-10">Saved homes</h1>
 
       {loading ? (
@@ -18,7 +18,7 @@ const FavouritesPage = () => {
       ) : error ? (
         <LoadError title={error} onRetry={refetchFavorites} />
       ) : favorites.length === 0 ? (
-        <div className="rounded-xl border bg-card px-6 py-14 text-center">
+        <div className="rounded-3xl bg-card px-6 py-16 text-center">
           <h2 className="text-xl">Nothing saved yet</h2>
           <p className="mt-2 text-muted-foreground">Press the heart on a listing to keep it here.</p>
           <Button asChild className="mt-6">
@@ -26,7 +26,7 @@ const FavouritesPage = () => {
           </Button>
         </div>
       ) : (
-        <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {favorites.map((property) => (
             <PropertyCard key={property._id} property={property} />
           ))}

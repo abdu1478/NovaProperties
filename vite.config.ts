@@ -26,8 +26,8 @@ export default defineConfig({
       manifest: {
         name: "Nova Properties",
         short_name: "Nova",
-        theme_color: "#0f3b30",
-        background_color: "#f0f5f3",
+        theme_color: "#ffffff",
+        background_color: "#ffffff",
         icons: [{ src: "/favIcon.svg", sizes: "any", type: "image/svg+xml" }],
       },
       workbox: {

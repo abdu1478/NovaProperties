@@ -1,17 +1,18 @@
+import { useState } from "react";
+import { SlidersHorizontal } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
-import FilterControls from "@/components/Shared/FilterControls";
-import LoadError from "@/components/Shared/LoadError";
+import FilterSheet from "@/components/Shared/FilterSheet";
 import LoadingSkeleton from "@/components/Shared/LoadingSkeleton";
-import Pagination from "@/components/Shared/Pagination";
 import PropertyCard from "@/components/Shared/PropertyCard";
+import SampleNote from "@/components/Shared/SampleNote";
 import { Button } from "@/components/ui/button";
+import { Segmented } from "@/components/ui/choice";
 import { useAllProperties } from "@/hooks/queries";
-import { filterListings, type ListingFilters } from "@/lib/listings";
-
-const PAGE_SIZE = 9;
+import { CATEGORIES, filterListings, type ListingFilters } from "@/lib/listings";
 
 const PropertiesPage = () => {
-  const { data, error, isPending, isFetching, refetch } = useAllProperties();
+  const { data } = useAllProperties();
+  const [filtersOpen, setFiltersOpen] = useState(false);
   // The URL holds every filter, so results can be shared and the back button works.
   const [params, setParams] = useSearchParams();
 
@@ -22,62 +23,87 @@ const PropertiesPage = () => {
     bedrooms: params.get("bedrooms") ?? "any",
     sort: params.get("sort") ?? "recommended",
   };
-
-  const results = filterListings(data?.data ?? [], filters);
-  const totalPages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
-  const page = Math.min(totalPages, Math.max(1, Number(params.get("page")) || 1));
+  const active = ["price", "bedrooms", "sort"].filter((name) => params.has(name)).length;
+  const results = filterListings(data ?? [], filters);
 
   const setFilter = (name: string, value: string) => {
     const next = new URLSearchParams(params);
     if (!value || value === "any" || value === "recommended") next.delete(name);
     else next.set(name, value);
-    next.delete("page");
     // Prices for sale and for rent are on different scales.
     if (name === "type") next.delete("price");
     setParams(next, { replace: true });
   };
 
-  const goToPage = (n: number) => {
-    const next = new URLSearchParams(params);
-    next.set("page", String(n));
-    setParams(next);
-    window.scrollTo({ top: 0 });
-  };
-
   const clearFilters = () => setParams({ type: filters.category }, { replace: true });
 
   return (
-    <div className="wrap py-12 lg:py-16">
-      <h1 className="title-xl">{filters.category === "buy" ? "Homes for sale" : "Homes for rent"}</h1>
+    <>
+      <div className="wrap pt-12 pb-4 md:pt-16">
+        <h1 className="title-xl">{filters.category === "buy" ? "Homes for sale" : "Homes to rent"}</h1>
+      </div>
 
-      <FilterControls filters={filters} onChange={setFilter} />
-
-      {error ? (
-        <LoadError title="Listings did not load" message={error.message} onRetry={refetch} retrying={isFetching} />
-      ) : isPending ? (
-        <LoadingSkeleton />
-      ) : results.length === 0 ? (
-        <div className="rounded-xl border bg-card px-6 py-14 text-center">
-          <h2 className="text-xl">No listings match these filters</h2>
-          <p className="mt-2 text-muted-foreground">Try a wider price range or another neighbourhood.</p>
-          <Button className="mt-6" onClick={clearFilters}>
-            Clear filters
+      <div className="glass sticky top-14 z-30">
+        <div className="wrap grid grid-cols-[1fr_auto] gap-3 py-3 md:grid-cols-[auto_1fr_auto]">
+          <Segmented
+            legend="Buy or rent"
+            options={CATEGORIES}
+            value={filters.category}
+            onChange={(v) => setFilter("type", v)}
+            className="max-md:col-span-2"
+          />
+          <input
+            type="search"
+            aria-label="Neighbourhood or type of home"
+            placeholder="Bole, villa, office"
+            value={filters.search}
+            onChange={(e) => setFilter("search", e.target.value)}
+            className="h-11 min-w-0 rounded-full bg-muted px-5 text-base placeholder:text-muted-foreground"
+          />
+          <Button variant="secondary" onClick={() => setFiltersOpen(true)} aria-haspopup="dialog">
+            <SlidersHorizontal aria-hidden="true" />
+            Filters{active > 0 && ` (${active})`}
           </Button>
         </div>
-      ) : (
-        <>
-          <p className="mb-6 text-muted-foreground" role="status">
-            {results.length} {results.length === 1 ? "listing" : "listings"}
-          </p>
-          <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-            {results.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((property) => (
-              <PropertyCard key={property._id} property={property} />
-            ))}
-          </div>
-          <Pagination currentPage={page} totalPages={totalPages} onPageChange={goToPage} />
-        </>
-      )}
-    </div>
+      </div>
+
+      <div className="wrap min-h-[60svh] pt-6 pb-20">
+        {!data ? (
+          <LoadingSkeleton />
+        ) : (
+          <>
+            <SampleNote className="mb-8" />
+            <p className="sr-only" role="status">
+              {results.length} {results.length === 1 ? "listing" : "listings"}
+            </p>
+            {results.length === 0 ? (
+              <div className="py-20 text-center">
+                <h2 className="title-lg">No homes match</h2>
+                <p className="mt-3 text-lg text-muted-foreground">Try a wider price range or another neighbourhood.</p>
+                <Button className="mt-6" onClick={clearFilters}>
+                  Clear search and filters
+                </Button>
+              </div>
+            ) : (
+              <div className="grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+                {results.map((property) => (
+                  <PropertyCard key={property._id} property={property} />
+                ))}
+              </div>
+            )}
+          </>
+        )}
+      </div>
+
+      <FilterSheet
+        open={filtersOpen}
+        onClose={() => setFiltersOpen(false)}
+        filters={filters}
+        onChange={setFilter}
+        onClear={clearFilters}
+        count={results.length}
+      />
+    </>
   );
 };
 

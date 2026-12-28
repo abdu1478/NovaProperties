@@ -13,19 +13,22 @@ interface ContactFormProps {
   propertyId?: string;
   defaultMessage?: string;
   submitLabel?: string;
+  onSent?: () => void;
 }
 
 const SUBJECTS = ["General question", "Book a viewing", "List my property", "Something else"];
 
-const ContactForm = ({ subject, propertyId, defaultMessage = "", submitLabel = "Send message" }: ContactFormProps) => {
+const ContactForm = ({ subject, propertyId, defaultMessage = "", submitLabel = "Send message", onSent }: ContactFormProps) => {
   const { user } = useAuth();
   const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string>();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
     const values = Object.fromEntries(new FormData(form)) as Record<string, string>;
     setSending(true);
+    setError(undefined);
     try {
       await submitUserMessage({
         fullName: values.fullName,
@@ -38,8 +41,9 @@ const ContactForm = ({ subject, propertyId, defaultMessage = "", submitLabel = "
       });
       toast.success("Message sent");
       form.reset();
+      onSent?.();
     } catch (err) {
-      toast.error((err as Error).message);
+      setError((err as Error).message);
     } finally {
       setSending(false);
     }
@@ -60,7 +64,7 @@ const ContactForm = ({ subject, propertyId, defaultMessage = "", submitLabel = "
       </Field>
       {!subject && (
         <Field id="subject" label="What is it about?">
-          <select name="subject" className="h-11 rounded-md border border-input bg-card px-3">
+          <select name="subject" className="h-12 rounded-xl border border-input bg-background px-3">
             {SUBJECTS.map((s) => (
               <option key={s}>{s}</option>
             ))}
@@ -70,7 +74,12 @@ const ContactForm = ({ subject, propertyId, defaultMessage = "", submitLabel = "
       <Field id="message" label="Message">
         <Textarea name="message" rows={4} defaultValue={defaultMessage} required minLength={10} />
       </Field>
-      <Button type="submit" size="lg" disabled={sending} className="justify-self-start">
+      {error && (
+        <p role="alert" className="text-destructive">
+          {error}
+        </p>
+      )}
+      <Button type="submit" size="lg" disabled={sending}>
         {sending ? "Sending…" : submitLabel}
       </Button>
     </form>

@@ -7,14 +7,15 @@ Live at [nova-properties-rho.vercel.app](https://nova-properties-rho.vercel.app)
 ## What it does
 
 - Search and filter listings by neighbourhood, price and bedrooms. Filters live in the URL, so a search can be shared.
-- Walk the city: a map on the home page follows the listings from one neighbourhood to the next as you scroll.
+- One home on the front page is told in scenes as you scroll.
+- Shows labelled sample listings while the API cannot be reached, and switches to the live ones by itself.
 - Save homes to an account (email or Google sign-in).
 - Ask for a viewing from any listing.
 - Light and dark themes, and reduced motion for visitors who ask for it.
 
 ## Built with
 
-React 19, TypeScript, Vite, Tailwind CSS 4, TanStack Query, Framer Motion, Radix UI and Supabase Auth. Listings come from an Express and MongoDB API.
+React 19, TypeScript, Vite, Tailwind CSS 4, TanStack Query, Framer Motion, Radix Slot and Label, and Supabase Auth. Listings come from an Express and MongoDB API.
 
 ## Run it
 
@@ -47,7 +48,8 @@ VITE_SUPABASE_ANON_KEY=
 api/                 sitemap, built from the live listings
 src/pages/           one file per page
 src/components/Home/ home page sections, including the scroll effects
-src/lib/             listing filters and the neighbourhood map
+src/components/ui/   buttons, fields, choices and the draggable sheet
+src/lib/             listing filters, neighbourhoods and the sample listings
 src/hooks/queries.ts every API query
 src/Styles/index.css colours and type
 ```
