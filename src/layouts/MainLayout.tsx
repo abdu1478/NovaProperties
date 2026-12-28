@@ -1,9 +1,9 @@
 import { Suspense } from "react";
 import { Analytics } from "@vercel/analytics/react";
-import { Outlet, ScrollRestoration, useLocation } from "react-router-dom";
+import { matchPath, Outlet, ScrollRestoration, useLocation } from "react-router-dom";
 import { Toaster } from "sonner";
 import Footer from "@/components/Footer";
-import Navbar from "@/components/Navbar";
+import Navbar, { TabBar } from "@/components/Navbar";
 import PageLoader from "@/components/Shared/PageLoader";
 import { SeoHead } from "@/components/Shared/SeoHead";
 import { ROUTES } from "@/constants/routes";
@@ -11,6 +11,8 @@ import { ROUTES } from "@/constants/routes";
 const MainLayout = () => {
   const { pathname } = useLocation();
   const isAuthPage = pathname === ROUTES.SIGNIN || pathname === ROUTES.SIGNUP;
+  // A listing has its own bar at the bottom, for booking a viewing.
+  const isListing = !!matchPath(ROUTES.PROPERTY_DETAIL, pathname);
 
   return (
     <>
@@ -24,10 +26,15 @@ const MainLayout = () => {
           <Outlet />
         </Suspense>
       </main>
-      {!isAuthPage && <Footer />}
+      {!isAuthPage && (
+        <div className="bg-card pb-20 md:pb-0">
+          <Footer />
+        </div>
+      )}
+      {!isAuthPage && !isListing && <TabBar />}
       {/* Changing filters on one page should not jump to the top. */}
       <ScrollRestoration getKey={(location) => location.pathname} />
-      <Toaster position="bottom-right" richColors />
+      <Toaster position="top-center" richColors />
       <Analytics />
     </>
   );

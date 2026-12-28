@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Property } from "@/types/models";
 import { factsOf, filterListings, formatArea, type ListingFilters } from "../listings";
-import { walkOrder } from "../neighbourhoods";
+import { groupByNeighbourhood } from "../neighbourhoods";
 
 const home = (over: Partial<Property>): Property => ({
   _id: "1",
@@ -58,19 +58,20 @@ describe("listing facts", () => {
   });
 });
 
-describe("walkOrder", () => {
-  it("groups listings by neighbourhood, from the west, and accepts older spellings", () => {
-    const route = walkOrder([
+describe("groupByNeighbourhood", () => {
+  it("puts the busiest neighbourhood first and accepts older spellings", () => {
+    const groups = groupByNeighbourhood([
+      home({ location: "Kazanches, Addis Ababa" }),
       home({ location: "Bole Bulbula, Addis Ababa" }),
       home({ location: "Bole, Addis Ababa" }),
-      home({ location: "Lebuw, Addis Ababa" }),
-      home({ location: "Bole" }),
+      home({ location: "bole" }),
       home({ location: "Somewhere else" }),
     ]);
-    expect(route.map((n) => [n.name, n.listings.length])).toEqual([
-      ["Lebu", 1],
-      ["Bole Bulbula", 1],
+    expect(groups.map((g) => [g.name, g.listings.length])).toEqual([
       ["Bole", 2],
+      ["Kazanchis", 1],
+      ["Bole Bulbula", 1],
+      ["Somewhere else", 1],
     ]);
   });
 });

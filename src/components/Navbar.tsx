@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
-import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Heart, House, MessageCircle, Search } from "lucide-react";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import Logo from "@/components/Logo";
 import { ModeToggle } from "@/components/mode-toggle";
@@ -9,31 +8,30 @@ import { ROUTES } from "@/constants/routes";
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
 
-const NAV_ITEMS = [
-  { name: "Properties", href: ROUTES.PROPERTIES },
+const LINKS = [
+  { name: "Buy", href: `${ROUTES.PROPERTIES}?type=buy` },
+  { name: "Rent", href: `${ROUTES.PROPERTIES}?type=rent` },
   { name: "Agents", href: ROUTES.AGENTS },
   { name: "About", href: ROUTES.ABOUT },
   { name: "Contact", href: ROUTES.CONTACT },
-  { name: "Saved", href: ROUTES.FAVORITES },
+];
+
+const TABS = [
+  { name: "Home", href: ROUTES.HOME, Icon: House },
+  { name: "Search", href: ROUTES.PROPERTIES, Icon: Search },
+  { name: "Saved", href: ROUTES.FAVORITES, Icon: Heart },
+  { name: "Contact", href: ROUTES.CONTACT, Icon: MessageCircle },
 ];
 
 const Navbar = () => {
-  const [open, setOpen] = useState(false);
   const { user, logout } = useAuth();
   const { pathname } = useLocation();
+  const [params] = useSearchParams();
   const navigate = useNavigate();
 
-  useEffect(() => setOpen(false), [pathname]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
+  const here = pathname === ROUTES.PROPERTIES ? `${pathname}?type=${params.get("type") === "rent" ? "rent" : "buy"}` : pathname;
 
   const handleLogout = async () => {
-    setOpen(false);
     try {
       await logout();
       toast.success("Signed out");
@@ -43,78 +41,71 @@ const Navbar = () => {
     }
   };
 
-  const account = user ? (
-    <Button variant="outline" onClick={handleLogout}>
-      Sign out
-    </Button>
-  ) : (
-    <Button asChild>
-      <Link to={ROUTES.SIGNIN}>Sign in</Link>
-    </Button>
-  );
-
   return (
-    <header className="sticky top-0 z-50 border-b bg-background">
-      <div className="wrap flex h-16 items-center justify-between gap-4">
-        <Link to={ROUTES.HOME} aria-label="Nova Properties home" className="rounded text-primary dark:text-foreground">
+    <header className="glass sticky top-0 z-40">
+      <div className="wrap flex h-14 items-center justify-between gap-4">
+        <Link to={ROUTES.HOME} aria-label="Nova Properties home" className="rounded-md">
           <Logo />
         </Link>
 
-        <nav aria-label="Main" className="hidden h-full items-stretch gap-7 lg:flex">
-          {NAV_ITEMS.map(({ name, href }) => (
-            <NavLink
-              key={href}
+        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+          {LINKS.map(({ name, href }) => (
+            <Link
+              key={name}
               to={href}
-              className={({ isActive }) =>
-                cn(
-                  "flex items-center border-y-3 border-transparent font-medium text-muted-foreground transition-colors hover:text-foreground",
-                  isActive && "border-b-meskel text-foreground",
-                )
-              }
+              aria-current={here === href ? "page" : undefined}
+              className="press rounded-full px-3.5 py-2 text-[0.9375rem] font-medium text-foreground/75 hover:text-foreground aria-[current=page]:bg-foreground/8 aria-[current=page]:text-foreground"
             >
               {name}
-            </NavLink>
+            </Link>
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1">
           <ModeToggle />
-          <div className="hidden lg:block">{account}</div>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="lg:hidden"
-            onClick={() => setOpen((o) => !o)}
-            aria-label={open ? "Close menu" : "Open menu"}
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-          >
-            {open ? <X className="size-5" /> : <Menu className="size-5" />}
+          <Button asChild variant="ghost" size="icon" className="hidden md:inline-flex">
+            <Link to={ROUTES.FAVORITES} aria-label="Saved homes">
+              <Heart className="size-5" />
+            </Link>
           </Button>
+          {user ? (
+            <Button variant="ghost" className="px-3 text-[0.9375rem]" onClick={handleLogout}>
+              Sign out
+            </Button>
+          ) : (
+            <Button asChild variant="ghost" className="px-3 text-[0.9375rem]">
+              <Link to={ROUTES.SIGNIN}>Sign in</Link>
+            </Button>
+          )}
         </div>
       </div>
-
-      {open && (
-        <nav
-          id="mobile-menu"
-          aria-label="Main"
-          className="wrap absolute inset-x-0 top-full border-b bg-background pt-2 pb-6 shadow-lg lg:hidden"
-        >
-          {NAV_ITEMS.map(({ name, href }) => (
-            <NavLink
-              key={href}
-              to={href}
-              className={({ isActive }) =>
-                cn("block border-b py-3.5 text-lg font-medium", isActive && "text-primary underline decoration-meskel decoration-3 underline-offset-6")
-              }
-            >
-              {name}
-            </NavLink>
-          ))}
-          <div className="mt-5 grid">{account}</div>
-        </nav>
-      )}
     </header>
+  );
+};
+
+/** Phones get the main sections within reach of the thumb. */
+export const TabBar = () => {
+  const { pathname } = useLocation();
+  return (
+    <nav aria-label="Sections" className="glass fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] md:hidden">
+      <ul className="grid grid-cols-4">
+        {TABS.map(({ name, href, Icon }) => (
+          <li key={name}>
+            <Link
+              to={href}
+              aria-current={pathname === href ? "page" : undefined}
+              className={cn(
+                "press flex h-15 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground",
+                pathname === href && "text-primary",
+              )}
+            >
+              <Icon className="size-6" strokeWidth={1.8} aria-hidden="true" />
+              {name}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 };
 

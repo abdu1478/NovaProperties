@@ -1,0 +1,330 @@
+[
+  {
+    "_id": "sample-1",
+    "category": "Buy",
+    "type": "Villa",
+    "propertyType": "Villa",
+    "location": "Bole, Addis Ababa",
+    "address": "Bole, Addis Ababa",
+    "price": "42000000",
+    "bedrooms": 5,
+    "bathrooms": 4,
+    "area": "4300",
+    "yearBuilt": 2019,
+    "images": [
+      "/samples/bole-villa-exterior.webp",
+      "/samples/bole-villa-living.webp",
+      "/samples/bole-villa-kitchen.webp"
+    ],
+    "interiorDescription": "A two-storey villa with a double garage. The kitchen opens to the garden through sliding doors, and the living room is set apart for guests.",
+    "features": [
+      "Double garage",
+      "Garden",
+      "Fitted kitchen",
+      "Guest living room"
+    ],
+    "featured": true
+  },
+  {
+    "_id": "sample-2",
+    "category": "Buy",
+    "type": "Penthouse",
+    "propertyType": "Penthouse",
+    "location": "Kazanchis, Addis Ababa",
+    "address": "Kazanchis, Addis Ababa",
+    "price": "38500000",
+    "bedrooms": 4,
+    "bathrooms": 3,
+    "area": "3200",
+    "yearBuilt": 2021,
+    "images": [
+      "/samples/kazanches-penthouse-exterior.webp",
+      "/samples/kazanches-penthouse-terrace.webp"
+    ],
+    "interiorDescription": "The top floor of a brick building near the business district, with a covered terrace large enough to live on.",
+    "features": [
+      "Covered terrace",
+      "Lift",
+      "Backup generator",
+      "Two parking spaces"
+    ],
+    "featured": true
+  },
+  {
+    "_id": "sample-3",
+    "category": "Buy",
+    "type": "House",
+    "propertyType": "House",
+    "location": "Old Airport, Addis Ababa",
+    "address": "Old Airport, Addis Ababa",
+    "price": "29000000",
+    "bedrooms": 4,
+    "bathrooms": 3,
+    "area": "3500",
+    "yearBuilt": 2015,
+    "images": [
+      "/samples/old-airport-house-exterior.webp",
+      "/samples/old-airport-house-garden.webp"
+    ],
+    "interiorDescription": "A stone-fronted house at the end of a private drive, with mature trees and a shaded patio.",
+    "features": [
+      "Private drive",
+      "Mature garden",
+      "Shaded patio",
+      "Water tank"
+    ],
+    "featured": true
+  },
+  {
+    "_id": "sample-4",
+    "category": "Buy",
+    "type": "Townhouse",
+    "propertyType": "Townhouse",
+    "location": "CMC, Addis Ababa",
+    "address": "CMC, Addis Ababa",
+    "price": "17500000",
+    "bedrooms": 3,
+    "bathrooms": 3,
+    "area": "2300",
+    "yearBuilt": 2020,
+    "images": [
+      "/samples/cmc-townhouse-exterior.webp",
+      "/samples/cmc-townhouse-interior.webp"
+    ],
+    "interiorDescription": "A family townhouse in a gated compound. The ground floor is one open room, with the kitchen at its centre.",
+    "features": [
+      "Gated compound",
+      "Open-plan ground floor",
+      "Garage"
+    ]
+  },
+  {
+    "_id": "sample-5",
+    "category": "Buy",
+    "type": "Villa",
+    "propertyType": "Villa",
+    "location": "Gulele, Addis Ababa",
+    "address": "Gulele, Addis Ababa",
+    "price": "24500000",
+    "bedrooms": 4,
+    "bathrooms": 3,
+    "area": "3000",
+    "yearBuilt": 2012,
+    "images": [
+      "/samples/gulele-villa-front.webp",
+      "/samples/gulele-villa-garden.webp"
+    ],
+    "interiorDescription": "A single-storey villa on the Entoto side of the city, with a paved garden for eating outside.",
+    "features": [
+      "Single storey",
+      "Paved garden",
+      "Quiet street"
+    ]
+  },
+  {
+    "_id": "sample-6",
+    "category": "Buy",
+    "type": "Condominium",
+    "propertyType": "Condominium",
+    "location": "Ayat, Addis Ababa",
+    "address": "Ayat, Addis Ababa",
+    "price": "6800000",
+    "bedrooms": 2,
+    "bathrooms": 1,
+    "area": "1050",
+    "yearBuilt": 2018,
+    "images": [
+      "/samples/ayat-condo-exterior.webp",
+      "/samples/ayat-condo-living.webp"
+    ],
+    "interiorDescription": "A bright two-bedroom condominium with full-width balconies and room for a proper dining table.",
+    "features": [
+      "Balcony",
+      "Lift",
+      "Shared parking"
+    ]
+  },
+  {
+    "_id": "sample-7",
+    "category": "Buy",
+    "type": "Villa",
+    "propertyType": "Villa",
+    "location": "Bole Bulbula, Addis Ababa",
+    "address": "Bole Bulbula, Addis Ababa",
+    "price": "21000000",
+    "bedrooms": 4,
+    "bathrooms": 3,
+    "area": "2900",
+    "yearBuilt": 2016,
+    "images": [
+      "/samples/bole-bulbula-villa-exterior.webp",
+      "/samples/bole-bulbula-villa-pool.webp"
+    ],
+    "interiorDescription": "A detached villa on a wide plot with a pool and open views to the hills.",
+    "features": [
+      "Swimming pool",
+      "Wide plot",
+      "Hill views"
+    ]
+  },
+  {
+    "_id": "sample-8",
+    "category": "Buy",
+    "type": "House",
+    "propertyType": "House",
+    "location": "Lebu, Addis Ababa",
+    "address": "Lebu, Addis Ababa",
+    "price": "15800000",
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "area": "2100",
+    "yearBuilt": 2017,
+    "images": [
+      "/samples/lebuw-house-front.webp",
+      "/samples/lebuw-house-backyard.webp"
+    ],
+    "interiorDescription": "A modern house with a glass-fronted upper floor and a covered seating area behind.",
+    "features": [
+      "Glass balcony",
+      "Covered patio",
+      "Garage"
+    ]
+  },
+  {
+    "_id": "sample-9",
+    "category": "Rent",
+    "type": "Apartment",
+    "propertyType": "Apartment",
+    "location": "Bole, Addis Ababa",
+    "address": "Bole, Addis Ababa",
+    "price": "65000",
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "area": "1500",
+    "yearBuilt": 2019,
+    "images": [
+      "/samples/bole-apartment-exterior.webp",
+      "/samples/bole-apartment-view.webp"
+    ],
+    "interiorDescription": "A three-bedroom apartment with wood floors and windows on two sides, a short walk from Bole Road.",
+    "features": [
+      "Wood floors",
+      "Lift",
+      "Backup generator"
+    ]
+  },
+  {
+    "_id": "sample-10",
+    "category": "Rent",
+    "type": "Apartment",
+    "propertyType": "Apartment",
+    "location": "Yeka, Addis Ababa",
+    "address": "Yeka, Addis Ababa",
+    "price": "38000",
+    "bedrooms": 2,
+    "bathrooms": 1,
+    "area": "1000",
+    "yearBuilt": 2014,
+    "images": [
+      "/samples/yeka-apartment-exterior.webp",
+      "/samples/yeka-apartment-balcony.webp"
+    ],
+    "interiorDescription": "A two-bedroom apartment with a large window in the living room and a view towards the hills.",
+    "features": [
+      "Hill views",
+      "Furnished",
+      "Water tank"
+    ]
+  },
+  {
+    "_id": "sample-11",
+    "category": "Rent",
+    "type": "Apartment",
+    "propertyType": "Apartment",
+    "location": "Asko, Addis Ababa",
+    "address": "Asko, Addis Ababa",
+    "price": "22000",
+    "bedrooms": 1,
+    "bathrooms": 1,
+    "area": "700",
+    "yearBuilt": 2016,
+    "images": [
+      "/samples/asko-apartment-exterior.webp",
+      "/samples/asko-apartment-bedroom.webp"
+    ],
+    "interiorDescription": "A one-bedroom apartment with fitted wardrobes and a balcony over the street.",
+    "features": [
+      "Balcony",
+      "Fitted wardrobes"
+    ]
+  },
+  {
+    "_id": "sample-12",
+    "category": "Rent",
+    "type": "House",
+    "propertyType": "House",
+    "location": "Gerji, Addis Ababa",
+    "address": "Gerji, Addis Ababa",
+    "price": "85000",
+    "bedrooms": 4,
+    "bathrooms": 3,
+    "area": "2600",
+    "yearBuilt": 2013,
+    "images": [
+      "/samples/gergi-house-exterior.webp"
+    ],
+    "interiorDescription": "A four-bedroom house beside the water, with a deck and an outbuilding for staff or storage.",
+    "features": [
+      "Deck",
+      "Service quarters",
+      "Parking"
+    ]
+  },
+  {
+    "_id": "sample-13",
+    "category": "Rent",
+    "type": "Commercial Office",
+    "propertyType": "Office",
+    "location": "Kazanchis, Addis Ababa",
+    "address": "Kazanchis, Addis Ababa",
+    "price": "140000",
+    "bedrooms": 0,
+    "bathrooms": 2,
+    "area": "2800",
+    "yearBuilt": 2020,
+    "images": [
+      "/samples/kazanches-office-exterior.webp",
+      "/samples/kazanches-office-interior.webp"
+    ],
+    "interiorDescription": "A full floor with glass on two sides, close to the UNECA offices.",
+    "features": [
+      "Full floor",
+      "Meeting rooms",
+      "Fibre internet"
+    ],
+    "parking": "Available"
+  },
+  {
+    "_id": "sample-14",
+    "category": "Rent",
+    "type": "Commercial Office",
+    "propertyType": "Office",
+    "location": "Sarbet, Addis Ababa",
+    "address": "Sarbet, Addis Ababa",
+    "price": "95000",
+    "bedrooms": 0,
+    "bathrooms": 1,
+    "area": "1900",
+    "yearBuilt": 2017,
+    "images": [
+      "/samples/sarbet-office-front.webp",
+      "/samples/sarbet-office-inside.webp"
+    ],
+    "interiorDescription": "A fitted office suite with a private director's room and reception area.",
+    "features": [
+      "Reception",
+      "Fitted furniture"
+    ],
+    "parking": "Available"
+  }
+]

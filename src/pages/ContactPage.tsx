@@ -21,9 +21,9 @@ const FAQ = [
 
 const ContactPage = () => (
   <>
-    <ContactSection heading="h1" />
-    <section className="border-t">
-      <div className="wrap py-20">
+    <ContactSection />
+    <section>
+      <div className="wrap pb-20 md:pb-28">
         <h2 className="title-lg">Common questions</h2>
         <dl className="mt-10 grid gap-x-16 gap-y-8 md:grid-cols-2">
           {FAQ.map(({ question, answer }) => (
