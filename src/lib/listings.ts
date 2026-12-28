@@ -3,6 +3,11 @@ import { parsePrice } from "@/utils/formatPrice";
 
 export type Category = "buy" | "rent";
 
+export const CATEGORIES: { value: Category; label: string }[] = [
+  { value: "buy", label: "Buy" },
+  { value: "rent", label: "Rent" },
+];
+
 export interface ListingFilters {
   category: Category;
   search: string;
@@ -15,8 +20,13 @@ export interface ListingFilters {
 
 export const isOffice = (p: Property) => /office/i.test(`${p.propertyType ?? ""} ${p.type}`);
 
+/** True for the stand-in listings in samples.json. */
+export const isSample = (p: Pick<Property, "_id">) => p._id.startsWith("sample-");
+
 /** "Bole, Addis Ababa" -> "Bole" */
 export const areaOf = (p: Property) => p.location.split(",")[0].trim();
+
+export const rentSuffix = (p: Property) => (p.category === "Rent" ? " a month" : "");
 
 export const formatArea = (area: string | number) =>
   /^[\d,.\s]+$/.test(String(area)) ? `${Number(String(area).replace(/[,\s]/g, "")).toLocaleString("en-US")} sqft` : String(area);

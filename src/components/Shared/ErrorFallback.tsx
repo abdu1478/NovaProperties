@@ -9,7 +9,7 @@ const ErrorFallback = () => (
       <Button size="lg" onClick={() => window.location.reload()}>
         Reload
       </Button>
-      <Button asChild size="lg" variant="outline">
+      <Button asChild size="lg" variant="secondary">
         <a href="/">Home page</a>
       </Button>
     </div>

@@ -7,15 +7,15 @@ const AgentCard = ({ agent }: { agent: Agent }) => {
   const { pathname } = useLocation();
 
   return (
-    <article className="group relative">
-      <div className="aspect-4/5 overflow-hidden rounded-lg">
+    <article className="press relative">
+      <div className="aspect-4/5 overflow-hidden rounded-2xl">
         <Photo src={agent.image} alt="" className="object-[50%_25%]" />
       </div>
       <h3 className="mt-4 text-lg">
         <Link
           to={ROUTES.AGENT_DETAIL.replace(":id", agent._id)}
           state={{ from: pathname }}
-          className="decoration-meskel decoration-2 underline-offset-4 group-hover:underline after:absolute after:inset-0"
+          className="after:absolute after:inset-0 after:rounded-2xl"
         >
           {agent.name}
         </Link>
