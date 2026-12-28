@@ -6,9 +6,10 @@ Live at [nova-properties-rho.vercel.app](https://nova-properties-rho.vercel.app)
 
 ## What it does
 
-- Search and filter listings by neighbourhood, price and bedrooms. Filters live in the URL, so a search can be shared.
-- One home on the front page is told in scenes as you scroll.
-- Shows labelled sample listings while the API cannot be reached, and switches to the live ones by itself.
+- The front page is an apartment block with a home in each window. Set a budget and the homes that fit light up. Scroll, and you walk in through one.
+- Search and filter listings by neighbourhood, budget and bedrooms. Filters live in the URL, so a search can be shared.
+- Nobody waits for the API: listings come from a copy on Vercel's network that refreshes in the background, and photos are resized and stored there too.
+- Shows labelled sample listings while there is no copy and the API cannot be reached, and switches to the live ones by itself.
 - Save homes to an account (email or Google sign-in).
 - Ask for a viewing from any listing.
 - Light and dark themes, and reduced motion for visitors who ask for it.
@@ -45,11 +46,11 @@ VITE_SUPABASE_ANON_KEY=
 ## Where things are
 
 ```
-api/                 sitemap, built from the live listings
+api/                 the stored copy of the listings, and the sitemap
 src/pages/           one file per page
-src/components/Home/ home page sections, including the scroll effects
+src/components/Home/ the block, its windows and the walk-in
 src/components/ui/   buttons, fields, choices and the draggable sheet
 src/lib/             listing filters, neighbourhoods and the sample listings
-src/hooks/queries.ts every API query
+src/hooks/queries.ts the catalog of listings, agents and reviews
 src/Styles/index.css colours and type
 ```

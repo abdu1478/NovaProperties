@@ -1,26 +1,25 @@
 import { useState } from "react";
-import { ArrowLeft, Phone, Share2 } from "lucide-react";
+import { ArrowLeft, Check, Phone, Share2 } from "lucide-react";
 import { Helmet } from "react-helmet-async";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import ContactForm from "@/components/Shared/ContactForm";
 import Gallery from "@/components/Shared/Gallery";
-import LoadError from "@/components/Shared/LoadError";
-import PageLoader from "@/components/Shared/PageLoader";
+import Notice from "@/components/Shared/Notice";
 import Photo from "@/components/Shared/Photo";
+import PropertyCard from "@/components/Shared/PropertyCard";
 import SampleNote from "@/components/Shared/SampleNote";
 import SaveButton from "@/components/Shared/SaveButton";
-import Shelf from "@/components/Shared/Shelf";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { ROUTES } from "@/constants/routes";
-import { useAgentById, useAllProperties, usePropertyById } from "@/hooks/queries";
-import { areaOf, formatArea, isOffice, isSample, rentSuffix } from "@/lib/listings";
+import { useCatalog, useProperty } from "@/hooks/queries";
+import { areaOf, factsOf, formatArea, isOffice, isSample, nameOf, rentSuffix } from "@/lib/listings";
 import type { Agent, Property } from "@/types/models";
 import { formatPrice } from "@/utils/formatPrice";
 
 const PropertySeo = ({ property }: { property: Property }) => {
-  const name = `${property.type} in ${areaOf(property)}`;
+  const name = nameOf(property);
   const title = `${name} | Nova Properties`;
   const url = `${import.meta.env.VITE_FRONTEND_URL}${ROUTES.PROPERTY_DETAIL.replace(":id", property._id)}`;
   const price = formatPrice(property.price) + rentSuffix(property);
@@ -55,8 +54,8 @@ const PropertySeo = ({ property }: { property: Property }) => {
 
 const AgentLine = ({ agent }: { agent: Agent }) => (
   <div className="flex items-center gap-4">
-    <div className="size-14 shrink-0 overflow-hidden rounded-full">
-      <Photo src={agent.image} alt="" className="object-[50%_25%]" />
+    <div className="h-20 w-16 shrink-0 overflow-hidden rounded-t-sm border-b-4 border-plaster">
+      <Photo src={agent.image} alt="" sizes="4rem" className="object-[50%_25%]" />
     </div>
     <div className="min-w-0 flex-1">
       <Link to={ROUTES.AGENT_DETAIL.replace(":id", agent._id)} className="rounded font-semibold hover:underline">
@@ -64,11 +63,13 @@ const AgentLine = ({ agent }: { agent: Agent }) => (
       </Link>
       <p className="text-muted-foreground">{agent.title}</p>
     </div>
-    <Button asChild variant="secondary" size="icon" className="bg-muted">
-      <a href={`tel:${agent.phone}`} aria-label={`Call ${agent.name}`}>
-        <Phone className="size-5" />
-      </a>
-    </Button>
+    {agent.phone && (
+      <Button asChild variant="secondary" size="icon">
+        <a href={`tel:${agent.phone}`} aria-label={`Call ${agent.name}`}>
+          <Phone className="size-5" />
+        </a>
+      </Button>
+    )}
   </div>
 );
 
@@ -76,23 +77,28 @@ const PropertyDetailPage = () => {
   const { id } = useParams();
   const { state } = useLocation();
   const [booking, setBooking] = useState(false);
-  const { data: property, error, isFetching, refetch } = usePropertyById(id);
-  const { data: all = [] } = useAllProperties();
-  const { data: agent } = useAgentById(property?.agentId?.toString());
+  const { property, missing } = useProperty(id);
+  const { properties, agents } = useCatalog();
 
   if (!property) {
-    return error ? (
-      <div className="wrap py-20">
-        <LoadError title="This listing did not load" message={error.message} onRetry={refetch} retrying={isFetching} />
+    return (
+      <div className="wrap min-h-[70svh] py-16">
+        {missing && (
+          <Notice title="This home is not here">
+            <p>It may have been sold or let.</p>
+            <Button asChild>
+              <Link to={ROUTES.PROPERTIES}>See the homes</Link>
+            </Button>
+          </Notice>
+        )}
       </div>
-    ) : (
-      <PageLoader />
     );
   }
 
-  const name = `${property.type} in ${areaOf(property)}`;
+  const name = nameOf(property);
   const sample = isSample(property);
-  const similar = all.filter((p) => p._id !== property._id && p.category === property.category).slice(0, 8);
+  const agent = agents.find((a) => a._id === property.agentId);
+  const similar = properties.filter((p) => p._id !== property._id && p.category === property.category).slice(0, 3);
 
   const share = async () => {
     const url = window.location.href;
@@ -120,9 +126,9 @@ const PropertyDetailPage = () => {
   ].filter(([, value]) => value !== undefined && value !== "");
 
   const price = (
-    <p className="text-2xl font-semibold tracking-tight tabular-nums">
+    <p className="price text-2xl lg:text-3xl">
       {formatPrice(property.price)}
-      {property.category === "Rent" && <span className="text-base font-normal tracking-normal">{rentSuffix(property)}</span>}
+      {property.category === "Rent" && <span className="text-base font-medium tracking-normal">{rentSuffix(property)}</span>}
     </p>
   );
 
@@ -130,51 +136,53 @@ const PropertyDetailPage = () => {
     <>
       <PropertySeo property={property} />
 
-      <div key={property._id} className="relative">
-        <Gallery images={property.images ?? []} name={name} />
-        <div className="wrap pointer-events-none absolute inset-x-0 top-4 flex justify-between *:pointer-events-auto">
-          <Link
-            to={state?.from ?? ROUTES.PROPERTIES}
-            viewTransition
-            className="glass press flex h-11 items-center gap-2 rounded-full pr-5 pl-4 font-medium"
-          >
-            <ArrowLeft className="size-4" aria-hidden="true" />
-            Back
-          </Link>
-          <div className="flex gap-2">
-            <button type="button" onClick={share} aria-label="Share" className="glass press grid size-11 place-items-center rounded-full">
-              <Share2 className="size-5" aria-hidden="true" />
-            </button>
+      <div className="on-night">
+        <div className="wrap flex justify-between py-2">
+          <Button asChild variant="ghost" className="-ml-4 px-4">
+            <Link to={state?.from ?? ROUTES.PROPERTIES} viewTransition>
+              <ArrowLeft aria-hidden="true" />
+              Back
+            </Link>
+          </Button>
+          <div className="flex gap-1">
+            <Button variant="ghost" onClick={share}>
+              <Share2 aria-hidden="true" />
+              Share
+            </Button>
             <SaveButton propertyId={property._id} />
           </div>
         </div>
       </div>
+      <Gallery key={property._id} images={property.images ?? []} name={name} />
 
-      <div className="wrap grid gap-12 py-12 md:py-20 lg:grid-cols-[1fr_24rem] lg:gap-20">
+      <div className="wrap grid gap-12 py-10 md:py-16 lg:grid-cols-[1fr_24rem] lg:gap-20">
         <div>
-          {sample && <SampleNote className="mb-8" />}
           <h1 className="title-xl">{name}</h1>
-          <p className="mt-4 text-xl text-muted-foreground">{property.address || property.location}</p>
+          <p className="mt-3 text-lg text-muted-foreground">{property.address || property.location}</p>
+          <SampleNote className="mt-3" />
 
-          <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 sm:flex sm:flex-wrap sm:gap-x-14">
+          <dl className="mt-8 grid grid-cols-2 border-y sm:flex">
             {facts.map(([label, value]) => (
-              <div key={label} className="flex flex-col-reverse">
-                <dt className="mt-1 text-muted-foreground">{label}</dt>
-                <dd className="text-3xl font-semibold tracking-tight">{value}</dd>
+              <div key={label} className="flex flex-col-reverse py-4 sm:flex-1">
+                <dt className="text-muted-foreground">{label}</dt>
+                <dd className="price text-2xl">{value}</dd>
               </div>
             ))}
           </dl>
 
           {(property.interiorDescription || property.description) && (
-            <p className="mt-12 max-w-[38rem] text-xl leading-relaxed">{property.interiorDescription || property.description}</p>
+            <p className="mt-8 max-w-[40rem] text-lg leading-relaxed md:text-xl md:leading-relaxed">
+              {property.interiorDescription || property.description}
+            </p>
           )}
 
           {!!property.features?.length && (
             <>
-              <h2 className="mt-12 text-2xl">What it has</h2>
-              <ul className="mt-5 flex flex-wrap gap-2.5">
+              <h2 className="mt-10 text-xl md:text-2xl">What it has</h2>
+              <ul className="mt-4 grid max-w-[40rem] gap-x-10 sm:grid-cols-2">
                 {property.features.map((feature) => (
-                  <li key={feature} className="rounded-full bg-card px-5 py-2.5">
+                  <li key={feature} className="flex items-center gap-3 py-2 text-lg">
+                    <Check className="size-5 shrink-0 text-primary" aria-hidden="true" />
                     {feature}
                   </li>
                 ))}
@@ -182,14 +190,17 @@ const PropertyDetailPage = () => {
             </>
           )}
           {agent && (
-            <div className="mt-12 rounded-2xl bg-card p-5 lg:hidden">
+            <div className="mt-10 lg:hidden">
               <AgentLine agent={agent} />
             </div>
           )}
         </div>
 
-        <aside aria-label="Price and viewing" className="sticky top-24 hidden gap-5 self-start rounded-3xl bg-card p-6 lg:grid">
-          {price}
+        <aside aria-label="Price and viewing" className="on-night sticky top-22 hidden gap-5 self-start rounded-lg p-7 lg:grid">
+          <div>
+            {price}
+            <p className="mt-1 text-muted-foreground">{factsOf(property).join(", ")}</p>
+          </div>
           <Button size="lg" onClick={() => setBooking(true)} aria-haspopup="dialog">
             Book a viewing
           </Button>
@@ -197,11 +208,18 @@ const PropertyDetailPage = () => {
         </aside>
       </div>
 
-      <div className="pb-20">
-        <Shelf title={property.category === "Rent" ? "More to rent" : "More for sale"} listings={similar} morph={false} />
-      </div>
+      {similar.length > 0 && (
+        <section className="wrap pb-20">
+          <h2 className="title-lg">{property.category === "Rent" ? "More to rent" : "More for sale"}</h2>
+          <div className="mt-8 grid gap-x-7 gap-y-11 sm:grid-cols-2 lg:grid-cols-3">
+            {similar.map((p) => (
+              <PropertyCard key={p._id} property={p} morph={false} />
+            ))}
+          </div>
+        </section>
+      )}
 
-      <div className="glass fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <div className="on-night fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] lg:hidden">
         <div className="wrap flex items-center justify-between gap-4 py-3">
           {price}
           <Button onClick={() => setBooking(true)} aria-haspopup="dialog">
@@ -213,7 +231,7 @@ const PropertyDetailPage = () => {
       <Sheet open={booking} onClose={() => setBooking(false)} title="Book a viewing">
         {sample ? (
           <p className="pb-4 text-lg text-muted-foreground">
-            This home is a sample, so it cannot be visited. Live listings will be back as soon as the server answers.
+            This home is a sample, so it cannot be visited. The real listings will be back as soon as the server answers.
           </p>
         ) : (
           <ContactForm

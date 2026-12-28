@@ -5,43 +5,43 @@ const siteUrl =
 
 export const routeMeta = {
   HOME: {
-    title: "Nova Properties | Luxury Real Estate in Addis Ababa",
+    title: "Homes to buy and rent in Addis Ababa | Nova Properties",
     description:
-      "Find your dream home in Addis Ababa with Nova Properties. Explore premium apartments, houses, and commercial spaces tailored to your lifestyle.",
+      "Villas, apartments and offices to buy or rent in Addis Ababa. Set your budget, see what fits, and book a viewing.",
     canonical: siteUrl,
   },
 
   PROPERTIES: {
-    title: "Browse Properties for Sale & Rent | Nova Properties",
+    title: "Homes for sale and rent in Addis Ababa | Nova Properties",
     description:
-      "Discover curated listings of houses, apartments, and commercial real estate for sale and rent across Addis Ababa.",
+      "Houses, apartments and offices for sale and rent across Addis Ababa. Filter by neighbourhood, budget and bedrooms.",
     canonical: `${siteUrl}/properties/listings`,
   },
 
   AGENTS: {
-    title: "Top Real Estate Agents in Ethiopia | Nova Properties",
+    title: "Our agents | Nova Properties",
     description:
-      "Meet Nova Properties' expert agents ready to guide you through buying, selling, or renting your next property in Ethiopia.",
+      "Meet the agents who show you around each home, and find one who speaks your language.",
     canonical: `${siteUrl}/agents`,
   },
 
   AGENT_DETAIL: {
-    title: "Agent Profile | Trusted Property Advisors – Nova Properties",
+    title: "Agent | Nova Properties",
     description:
-      "Get to know our professional agents, view their specialties, and connect for personalized property advice.",
+      "See the homes this agent looks after, and how to reach them.",
   },
 
   ABOUT: {
-    title: "About Nova Properties | Ethiopia's Trusted Real Estate Firm",
+    title: "About Nova Properties",
     description:
-      "Learn about Nova Properties' mission, team, and commitment to excellence in the Ethiopian real estate market.",
+      "How Nova Properties helps people buy and rent homes in Addis Ababa.",
     canonical: `${siteUrl}/about-us`,
   },
 
   CONTACT: {
-    title: "Contact Nova Properties | Speak with a Real Estate Expert",
+    title: "Contact Nova Properties",
     description:
-      "Get in touch with Nova Properties for real estate inquiries, appointments, and consultations. We're here to help you find the perfect property.",
+      "Call, email or visit us in Bole, or send a message to book a viewing.",
     canonical: `${siteUrl}/contact`,
     structuredData: {
       "@context": "https://schema.org",
@@ -76,14 +76,14 @@ export const routeMeta = {
   },
 
   FAVORITES: {
-    title: "Saved Properties | Your Favorites | Nova Properties",
+    title: "Saved homes | Nova Properties",
     description:
-      "View your favorited homes and listings. Compare, revisit, and shortlist the perfect property for your needs.",
+      "The homes you saved.",
     robots: "noindex, nofollow", // personal page — don't index
   },
 
   SIGNIN: {
-    title: "Sign In | Nova Properties",
+    title: "Sign in | Nova Properties",
     description:
       "Sign in to access your saved listings and property preferences.",
     canonical: `${siteUrl}/signin`,
@@ -91,7 +91,7 @@ export const routeMeta = {
   },
 
   SIGNUP: {
-    title: "Create Your Account | Nova Properties",
+    title: "Create an account | Nova Properties",
     description:
       "Sign up to explore properties, save favorites, and receive tailored recommendations.",
     canonical: `${siteUrl}/signup`,
@@ -99,7 +99,7 @@ export const routeMeta = {
   },
 
   NOT_FOUND: {
-    title: "404 - Page Not Found | Nova Properties",
+    title: "Page not found | Nova Properties",
     description: "Sorry, the page you're looking for doesn't exist.",
     robots: "noindex, nofollow",
   },

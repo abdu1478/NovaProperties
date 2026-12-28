@@ -26,8 +26,8 @@ export default defineConfig({
       manifest: {
         name: "Nova Properties",
         short_name: "Nova",
-        theme_color: "#ffffff",
-        background_color: "#ffffff",
+        theme_color: "#2e0b20",
+        background_color: "#2e0b20",
         icons: [{ src: "/favIcon.svg", sizes: "any", type: "image/svg+xml" }],
       },
       workbox: {
@@ -40,16 +40,6 @@ export default defineConfig({
             options: {
               cacheName: "image-cache",
               expiration: { maxEntries: 100, maxAgeSeconds: 60 * 60 * 24 * 30 },
-            },
-          },
-          {
-            // Listings stay readable offline. Signed-in data is never stored.
-            urlPattern: ({ url }) => /\/api\/(properties|agents|testimonials)/.test(url.pathname),
-            handler: "NetworkFirst",
-            options: {
-              cacheName: "listings-cache",
-              expiration: { maxEntries: 50, maxAgeSeconds: 60 * 60 * 24 },
-              cacheableResponse: { statuses: [200] },
             },
           },
         ],
