@@ -1,10 +1,8 @@
-import { Suspense } from "react";
 import { Analytics } from "@vercel/analytics/react";
 import { matchPath, Outlet, ScrollRestoration, useLocation } from "react-router-dom";
 import { Toaster } from "sonner";
 import Footer from "@/components/Footer";
 import Navbar, { TabBar } from "@/components/Navbar";
-import PageLoader from "@/components/Shared/PageLoader";
 import { SeoHead } from "@/components/Shared/SeoHead";
 import { ROUTES } from "@/constants/routes";
 
@@ -22,12 +20,10 @@ const MainLayout = () => {
       </a>
       {!isAuthPage && <Navbar />}
       <main id="main" tabIndex={-1} className="min-h-[70vh]">
-        <Suspense fallback={<PageLoader />}>
-          <Outlet />
-        </Suspense>
+        <Outlet />
       </main>
       {!isAuthPage && (
-        <div className="bg-card pb-20 md:pb-0">
+        <div className="on-night pb-20 md:pb-0">
           <Footer />
         </div>
       )}

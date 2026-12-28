@@ -7,7 +7,7 @@ const NotFound = () => (
     <h1 className="title-xl">There is no page here</h1>
     <p className="mt-4 text-lg text-muted-foreground">The listing may have been sold, or the address is wrong.</p>
     <Button asChild size="lg" className="mt-8">
-      <Link to={ROUTES.PROPERTIES}>See the listings</Link>
+      <Link to={ROUTES.PROPERTIES}>See the homes</Link>
     </Button>
   </div>
 );

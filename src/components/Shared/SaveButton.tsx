@@ -15,10 +15,10 @@ const SaveButton = ({ propertyId, className }: { propertyId: string; className?:
       onClick={() => toggleFavorite(propertyId)}
       aria-pressed={saved}
       aria-label="Save this home"
-      className={cn("glass press grid size-11 place-items-center rounded-full", className)}
+      className={cn("press grid size-11 place-items-center rounded-md bg-night text-white", className)}
     >
       <motion.span animate={{ scale: saved ? [1, 1.25, 1] : 1 }} initial={false} transition={{ duration: 0.3 }}>
-        <Heart className={cn("size-5", saved && "fill-[#ff3b5c] text-[#ff3b5c]")} aria-hidden="true" />
+        <Heart className={cn("size-5", saved && "fill-amber text-amber")} aria-hidden="true" />
       </motion.span>
     </button>
   );

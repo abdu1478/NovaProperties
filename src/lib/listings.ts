@@ -8,6 +8,12 @@ export const CATEGORIES: { value: Category; label: string }[] = [
   { value: "rent", label: "Rent" },
 ];
 
+/** Steps of the budget slider, in ETB. Rent is by the month. */
+export const BUDGETS: Record<Category, number[]> = {
+  buy: [5, 10, 15, 20, 25, 30, 40].map((n) => n * 1_000_000),
+  rent: [25, 40, 60, 80, 100, 120].map((n) => n * 1000),
+};
+
 export interface ListingFilters {
   category: Category;
   search: string;
@@ -17,6 +23,10 @@ export interface ListingFilters {
   bedrooms: string;
   sort: string;
 }
+
+export const NO_FILTERS = { search: "", price: "any", bedrooms: "any", sort: "recommended" };
+
+export const nameOf = (p: Property) => `${p.type} in ${areaOf(p)}`;
 
 export const isOffice = (p: Property) => /office/i.test(`${p.propertyType ?? ""} ${p.type}`);
 
@@ -31,7 +41,10 @@ export const rentSuffix = (p: Property) => (p.category === "Rent" ? " a month" :
 export const formatArea = (area: string | number) =>
   /^[\d,.\s]+$/.test(String(area)) ? `${Number(String(area).replace(/[,\s]/g, "")).toLocaleString("en-US")} sqft` : String(area);
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+/** Prices short enough to sit next to each other: 42M, 65K. */
+export const shortPrice = (n: number) => (n >= 1_000_000 ? `${+(n / 1_000_000).toFixed(1)}M` : `${Math.round(n / 1000)}K`);
 
 /** The two or three facts shown under a listing's price. */
 export const factsOf = (p: Property): string[] =>

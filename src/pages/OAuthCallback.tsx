@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import PageLoader from "@/components/Shared/PageLoader";
 import { ROUTES } from "@/constants/routes";
 import { supabase } from "@/Services/supabase";
 
@@ -13,7 +12,11 @@ const OAuthCallback = () => {
       .then(({ data }) => navigate(data.session ? ROUTES.HOME : ROUTES.SIGNIN, { replace: true }));
   }, [navigate]);
 
-  return <PageLoader />;
+  return (
+    <p role="status" className="wrap min-h-[70svh] py-20 text-lg">
+      Signing you in.
+    </p>
+  );
 };
 
 export default OAuthCallback;

@@ -24,7 +24,7 @@ export function SeoHead() {
   if (!meta) return null;
 
   const siteUrl = import.meta.env.VITE_FRONTEND_URL;
-  const defaultImage = `${siteUrl}/hero-1920.webp`;
+  const defaultImage = `${siteUrl}/og.jpg`;
   const title = meta.title ?? "Nova Properties";
   const description = meta.description ?? "Homes and offices to buy or rent in Addis Ababa.";
   const canonical = meta.canonical ?? siteUrl;

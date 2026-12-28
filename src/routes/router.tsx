@@ -1,24 +1,25 @@
-import { lazy } from "react";
 import { createBrowserRouter } from "react-router-dom";
 import ErrorFallback from "@/components/Shared/ErrorFallback";
 import { ROUTES } from "@/constants/routes";
 import { withAuth } from "@/contexts/AuthContext";
 import MainLayout from "@/layouts/MainLayout";
+import AboutPage from "@/pages/AboutPage";
+import AgentDetailPage from "@/pages/AgentDetailPage";
+import AgentsPage from "@/pages/AgentsPage";
+import ContactPage from "@/pages/ContactPage";
+import FavouritesPage from "@/pages/Favourite";
+import HomePage from "@/pages/HomePage";
+import Login from "@/pages/Login";
+import NotFound from "@/pages/NotFound";
+import OAuthCallback from "@/pages/OAuthCallback";
+import PropertiesPage from "@/pages/PropertiesPage";
+import PropertyDetailPage from "@/pages/PropertyDetailPage";
+import Signup from "@/pages/Signup";
 import { routeMeta } from "./routesMeta";
 
-const HomePage = lazy(() => import("@/pages/HomePage"));
-const PropertiesPage = lazy(() => import("@/pages/PropertiesPage"));
-const PropertyDetailPage = lazy(() => import("@/pages/PropertyDetailPage"));
-const AgentsPage = lazy(() => import("@/pages/AgentsPage"));
-const AgentDetailPage = lazy(() => import("@/pages/AgentDetailPage"));
-const AboutPage = lazy(() => import("@/pages/AboutPage"));
-const ContactPage = lazy(() => import("@/pages/ContactPage"));
-const Favourite = withAuth(lazy(() => import("@/pages/Favourite")));
-const Login = lazy(() => import("@/pages/Login"));
-const Signup = lazy(() => import("@/pages/Signup"));
-const OAuthCallback = lazy(() => import("@/pages/OAuthCallback"));
-const NotFound = lazy(() => import("@/pages/NotFound"));
+const Favourite = withAuth(FavouritesPage);
 
+// Every page ships in the first download, so moving between them never waits for the network.
 const pages = [
   { path: ROUTES.HOME, element: <HomePage />, handle: routeMeta.HOME },
   { path: ROUTES.PROPERTIES, element: <PropertiesPage />, handle: routeMeta.PROPERTIES },

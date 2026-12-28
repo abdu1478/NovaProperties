@@ -1,6 +1,7 @@
 import axios from "axios";
 import { supabase } from "@/Services/supabase";
-import type { Agent, ContactMessage, Property, Testimonial } from "@/types/models";
+import { loadCatalog, type Catalog } from "@/lib/catalog";
+import type { ContactMessage, Property } from "@/types/models";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
@@ -13,18 +14,6 @@ const toError = (err: unknown, fallback: string): Error => {
   return err instanceof Error ? err : new Error(fallback);
 };
 
-// A sleeping server can take a minute to answer, so the page stops waiting before that.
-const TIMEOUT = 20_000;
-
-const get = async <T>(path: string, fallback: string): Promise<T> => {
-  try {
-    const { data } = await axios.get<T>(`${API_BASE_URL}${path}`, { timeout: TIMEOUT });
-    return data;
-  } catch (err) {
-    throw toError(err, fallback);
-  }
-};
-
 const authHeaders = async () => {
   const {
     data: { session },
@@ -33,20 +22,23 @@ const authHeaders = async () => {
   return { headers: { Authorization: `Bearer ${session.access_token}` } };
 };
 
-// The API returns 14 listings unless asked for more, and 50 at most.
-export const fetchAllProperties = () =>
-  get<{ data: Property[]; total: number }>("/properties?limit=50", "Listings could not be loaded.");
+/** Live, one request to Vercel's stored copy. In development, straight from the local API. */
+export const fetchCatalog = async (): Promise<Catalog> => {
+  if (import.meta.env.DEV) return loadCatalog(API_BASE_URL, 5000);
+  const res = await fetch("/api/listings");
+  if (!res.ok) throw new Error(`The listings answered ${res.status}`);
+  return res.json();
+};
 
-export const fetchIndividualProperty = (id: string) =>
-  get<Property>(`/properties/${id}`, "This listing could not be loaded.");
+export const fetchIndividualProperty = async (id: string): Promise<Property> => {
+  const { data } = await axios.get<Property>(`${API_BASE_URL}/properties/${id}`);
+  return data;
+};
 
-export const fetchAgents = () => get<Agent[]>("/agents", "Agents could not be loaded.");
-
-export const fetchAgentById = (id: string) =>
-  get<Agent>(`/agents/${id}`, "This agent could not be loaded.");
-
-export const fetchTestimonials = () =>
-  get<Testimonial[]>("/testimonials", "Reviews could not be loaded.");
+/** Starts the API server if it is asleep, so it is ready by the time a form is sent. */
+export const wakeApi = () => {
+  fetch(API_BASE_URL.replace(/\/api$/, "/health"), { mode: "no-cors" }).catch(() => {});
+};
 
 export const fetchFavouriteProperties = async (): Promise<Property[]> => {
   const { data } = await axios.get(`${API_BASE_URL}/users/favourites`, await authHeaders());

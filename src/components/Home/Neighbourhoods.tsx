@@ -2,29 +2,31 @@ import { Link } from "react-router-dom";
 import Photo from "@/components/Shared/Photo";
 import { ROUTES } from "@/constants/routes";
 import { groupByNeighbourhood } from "@/lib/neighbourhoods";
-import { cn } from "@/lib/utils";
 import type { Property } from "@/types/models";
 
+/** One street sign per neighbourhood, with its homes standing next to it. */
 const Neighbourhoods = ({ listings }: { listings: Property[] }) => (
   <section className="wrap">
-    <h2 className="title-lg">Start with the neighbourhood</h2>
-    <ul className="mt-8 grid auto-rows-[11rem] grid-cols-2 gap-3 md:auto-rows-[15rem] md:grid-cols-4 md:gap-5">
+    <h2 className="title-lg">Or start with the neighbourhood</h2>
+    <ul className="mt-8 grid border-t md:grid-cols-2 md:gap-x-12">
       {groupByNeighbourhood(listings)
-        .slice(0, 5)
-        .map(({ name, listings: [first, ...rest] }, i) => {
-          const type = first.category === "Rent" ? "rent" : "buy";
+        .slice(0, 8)
+        .map(({ name, listings: homes }) => {
+          const toRent = homes.filter((p) => p.category === "Rent").length;
+          const toBuy = homes.length - toRent;
+          const summary = [toBuy && `${toBuy} to buy`, toRent && `${toRent} to rent`].filter(Boolean).join(", ");
           return (
-            <li key={name} className={cn(i === 0 && "col-span-2 row-span-2")}>
-              <Link
-                to={`${ROUTES.PROPERTIES}?${new URLSearchParams({ type, search: name })}`}
-                className="press relative block size-full overflow-hidden rounded-2xl text-white"
-              >
-                {/* The largest tile shows a second home, so it does not repeat the photo above it. */}
-                <Photo src={(rest[0] ?? first).images?.[0]} alt="" />
-                <span className="absolute inset-0 bg-linear-to-t from-black/75 to-transparent to-60%" />
-                <span className={cn("absolute bottom-4 left-5 text-xl font-semibold", i === 0 && "md:text-4xl md:tracking-tight")}>
-                  {name}
+            <li key={name} className="border-b">
+              <Link to={`${ROUTES.PROPERTIES}?${new URLSearchParams({ type: toBuy ? "buy" : "rent", search: name })}`} className="press flex items-center gap-4 py-4">
+                <span className="flex-1">
+                  <span className="block text-xl font-bold tracking-tight [font-stretch:125%] md:text-2xl">{name}</span>
+                  <span className="text-muted-foreground">{summary}</span>
                 </span>
+                {homes.slice(0, 3).map((home) => (
+                  <span key={home._id} className="h-18 w-14 overflow-hidden rounded-t-sm border-b-4 border-plaster md:h-20 md:w-16">
+                    <Photo src={home.images?.[0]} alt="" sizes="4rem" />
+                  </span>
+                ))}
               </Link>
             </li>
           );
