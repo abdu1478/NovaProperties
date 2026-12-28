@@ -1,82 +1,81 @@
-import { ArrowLeft, Mail, Phone } from "lucide-react";
-import { Link, useLocation, useParams } from "react-router-dom";
-import LoadError from "@/components/Shared/LoadError";
-import PageLoader from "@/components/Shared/PageLoader";
+import { Link, useParams } from "react-router-dom";
+import Notice from "@/components/Shared/Notice";
 import Photo from "@/components/Shared/Photo";
 import PropertyCard from "@/components/Shared/PropertyCard";
+import SampleNote from "@/components/Shared/SampleNote";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/constants/routes";
-import { useAgentById, useAllProperties } from "@/hooks/queries";
+import { useCatalog } from "@/hooks/queries";
 
 const AgentDetailPage = () => {
   const { id } = useParams();
-  const { state } = useLocation();
-  const { data: agent, error, isPending, isFetching, refetch } = useAgentById(id);
-  const { data: properties } = useAllProperties();
+  const { agents, properties, ready, sample } = useCatalog();
+  const agent = agents.find((a) => a._id === id);
 
-  if (isPending) return <PageLoader />;
-  if (error || !agent) {
+  if (!agent) {
     return (
-      <div className="wrap py-20">
-        <LoadError title="This agent did not load" message={error?.message} onRetry={refetch} retrying={isFetching} />
+      <div className="wrap min-h-[70svh] py-16">
+        {ready && (
+          <Notice title="This agent is not here">
+            <p>They may have moved on. The others can help.</p>
+            <Button asChild>
+              <Link to={ROUTES.AGENTS}>See all agents</Link>
+            </Button>
+          </Notice>
+        )}
       </div>
     );
   }
 
-  const listings = (properties ?? []).filter((p) => p.agentId === agent._id);
+  const homes = properties.filter((p) => p.agentId === agent._id);
 
   return (
-    <div className="wrap py-8 lg:py-12">
-      <Link to={state?.from ?? ROUTES.AGENTS} className="press inline-flex h-11 items-center gap-2 rounded-full bg-muted pr-5 pl-4 font-medium">
-        <ArrowLeft className="size-4" aria-hidden="true" />
-        Back
-      </Link>
-
-      <div className="mt-6 grid gap-10 md:grid-cols-[1fr_1.4fr] lg:gap-16">
-        <div className="aspect-4/5 max-h-[70svh] w-full overflow-hidden rounded-3xl">
-          <Photo eager src={agent.image} alt={agent.name} className="object-[50%_25%]" />
-        </div>
-        <div className="self-center">
-          <h1 className="title-xl">{agent.name}</h1>
-          <p className="mt-3 text-xl text-muted-foreground">{agent.title}</p>
-          <dl className="mt-8 flex flex-wrap gap-x-12 gap-y-5">
-            <div>
-              <dt className="text-sm text-muted-foreground">Experience</dt>
-              <dd className="mt-1 text-lg font-semibold">{agent.experience}</dd>
+    <>
+      <div className="on-night">
+        <div className="wrap grid items-end gap-x-14 gap-y-8 pt-8 md:grid-cols-[minmax(0,26rem)_1fr] md:pt-14">
+          <div className="aspect-4/5 max-h-[64svh] w-full overflow-hidden rounded-t-sm border-b-8 border-plaster max-md:order-2">
+            <Photo src={agent.image} alt={agent.name} sizes="(min-width: 48rem) 26rem, 100vw" preview className="object-[50%_25%]" />
+          </div>
+          <div className="md:self-center md:pb-10">
+            <h1 className="title-xl">{agent.name}</h1>
+            <p className="mt-3 text-xl">{agent.title}</p>
+            <p className="mt-1 text-muted-foreground">
+              {agent.experience} of experience. Speaks {agent.languages?.join(", ")}.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              {sample ? (
+                <Button asChild size="lg">
+                  <Link to={ROUTES.CONTACT}>Contact the office</Link>
+                </Button>
+              ) : (
+                <>
+                  <Button asChild size="lg">
+                    <a href={`tel:${agent.phone}`}>Call {agent.phone}</a>
+                  </Button>
+                  <Button asChild size="lg" variant="secondary">
+                    <a href={`mailto:${agent.email}`}>Email</a>
+                  </Button>
+                </>
+              )}
             </div>
-            <div>
-              <dt className="text-sm text-muted-foreground">Languages</dt>
-              <dd className="mt-1 text-lg font-semibold">{agent.languages?.join(", ")}</dd>
-            </div>
-          </dl>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button asChild size="lg">
-              <a href={`tel:${agent.phone}`}>
-                <Phone aria-hidden="true" />
-                {agent.phone}
-              </a>
-            </Button>
-            <Button asChild size="lg" variant="secondary">
-              <a href={`mailto:${agent.email}`}>
-                <Mail aria-hidden="true" />
-                Email
-              </a>
-            </Button>
           </div>
         </div>
       </div>
 
-      {listings.length > 0 && (
-        <section className="mt-20">
-          <h2 className="title-lg">Listings with {agent.name.split(" ")[0]}</h2>
-          <div className="mt-8 grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-            {listings.map((property) => (
-              <PropertyCard key={property._id} property={property} />
-            ))}
-          </div>
-        </section>
-      )}
-    </div>
+      <section className="wrap py-16">
+        <SampleNote className="mb-8" />
+        {homes.length > 0 && (
+          <>
+            <h2 className="title-lg">{agent.name.split(" ")[0]} has the keys to these</h2>
+            <div className="mt-8 grid gap-x-7 gap-y-11 sm:grid-cols-2 lg:grid-cols-3">
+              {homes.map((property) => (
+                <PropertyCard key={property._id} property={property} />
+              ))}
+            </div>
+          </>
+        )}
+      </section>
+    </>
   );
 };
 

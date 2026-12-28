@@ -42,7 +42,7 @@ const Navbar = () => {
   };
 
   return (
-    <header className="glass sticky top-0 z-40">
+    <header className="on-night sticky top-0 z-40">
       <div className="wrap flex h-14 items-center justify-between gap-4">
         <Link to={ROUTES.HOME} aria-label="Nova Properties home" className="rounded-md">
           <Logo />
@@ -54,7 +54,7 @@ const Navbar = () => {
               key={name}
               to={href}
               aria-current={here === href ? "page" : undefined}
-              className="press rounded-full px-3.5 py-2 text-[0.9375rem] font-medium text-foreground/75 hover:text-foreground aria-[current=page]:bg-foreground/8 aria-[current=page]:text-foreground"
+              className="press rounded-md px-3.5 py-2 font-medium hover:bg-muted aria-[current=page]:text-amber"
             >
               {name}
             </Link>
@@ -69,11 +69,11 @@ const Navbar = () => {
             </Link>
           </Button>
           {user ? (
-            <Button variant="ghost" className="px-3 text-[0.9375rem]" onClick={handleLogout}>
+            <Button variant="ghost" className="px-3" onClick={handleLogout}>
               Sign out
             </Button>
           ) : (
-            <Button asChild variant="ghost" className="px-3 text-[0.9375rem]">
+            <Button asChild variant="ghost" className="px-3">
               <Link to={ROUTES.SIGNIN}>Sign in</Link>
             </Button>
           )}
@@ -87,7 +87,7 @@ const Navbar = () => {
 export const TabBar = () => {
   const { pathname } = useLocation();
   return (
-    <nav aria-label="Sections" className="glass fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] md:hidden">
+    <nav aria-label="Sections" className="on-night fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] md:hidden">
       <ul className="grid grid-cols-4">
         {TABS.map(({ name, href, Icon }) => (
           <li key={name}>

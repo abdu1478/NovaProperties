@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/contexts/AuthContext";
-import { submitUserMessage } from "@/utils/api";
+import { submitUserMessage, wakeApi } from "@/utils/api";
 
 interface ContactFormProps {
   /** Used when the visitor cannot pick a subject, for example on a listing. */
@@ -22,6 +22,8 @@ const ContactForm = ({ subject, propertyId, defaultMessage = "", submitLabel = "
   const { user } = useAuth();
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string>();
+
+  useEffect(wakeApi, []);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -64,7 +66,7 @@ const ContactForm = ({ subject, propertyId, defaultMessage = "", submitLabel = "
       </Field>
       {!subject && (
         <Field id="subject" label="What is it about?">
-          <select name="subject" className="h-12 rounded-xl border border-input bg-background px-3">
+          <select name="subject" className="h-12 rounded-md border border-input bg-background px-3">
             {SUBJECTS.map((s) => (
               <option key={s}>{s}</option>
             ))}

@@ -7,7 +7,6 @@ import React, {
 } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "@/Services/supabase";
-import PageLoader from "@/components/Shared/PageLoader";
 
 interface User {
   id: string;
@@ -151,7 +150,7 @@ export const withAuth = <P extends object>(
     }, [isAuthenticated, isLoading, location, navigate]);
 
     if (isLoading)
-      return <PageLoader />;
+      return null;
     return isAuthenticated ? <Component {...props} /> : null;
   };
 };
@@ -172,7 +171,7 @@ export const withoutAuth = <P extends object>(
     }, [isAuthenticated, isLoading, location, navigate]);
 
     if (isLoading)
-      return <PageLoader />;
+      return null;
     return !isAuthenticated ? <Component {...props} /> : null;
   };
 };

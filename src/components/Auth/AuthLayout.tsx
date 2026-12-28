@@ -34,12 +34,12 @@ interface AuthLayoutProps {
 }
 
 const AuthLayout = ({ title, intro, footer, children }: AuthLayoutProps) => (
-  <div className="flex min-h-svh flex-col items-center bg-card px-4 py-8">
-    <Link to={ROUTES.HOME} aria-label="Nova Properties home" className="rounded-md">
+  <div className="flex min-h-svh flex-col dusk items-center px-4 py-8">
+    <Link to={ROUTES.HOME} aria-label="Nova Properties home" className="rounded-md text-white">
       <Logo />
     </Link>
     <div className="my-auto w-full max-w-md py-8">
-      <div className="rounded-3xl bg-background p-7 sm:p-10">
+      <div className="rounded-lg bg-background p-7 sm:p-10">
         <h1 className="title-lg">{title}</h1>
         <p className="mt-3 text-muted-foreground">{intro}</p>
         <div className="mt-8">{children}</div>
@@ -47,8 +47,8 @@ const AuthLayout = ({ title, intro, footer, children }: AuthLayoutProps) => (
           <GoogleIcon />
           Continue with Google
         </Button>
+        <p className="mt-6 text-muted-foreground">{footer}</p>
       </div>
-      <p className="mt-6 text-center text-muted-foreground">{footer}</p>
     </div>
   </div>
 );

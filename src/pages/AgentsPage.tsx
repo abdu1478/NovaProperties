@@ -1,48 +1,41 @@
 import { useState } from "react";
 import AgentCard from "@/components/Shared/AgentCard";
-import LoadError from "@/components/Shared/LoadError";
-import LoadingSkeleton from "@/components/Shared/LoadingSkeleton";
+import SampleNote from "@/components/Shared/SampleNote";
 import { Input } from "@/components/ui/input";
-import { useAgents } from "@/hooks/queries";
+import { useCatalog } from "@/hooks/queries";
 
 const AgentsPage = () => {
-  const { data: agents = [], error, isPending, isFetching, refetch } = useAgents();
+  const { agents, ready } = useCatalog();
   const [search, setSearch] = useState("");
 
   const term = search.trim().toLowerCase();
-  const matches = agents.filter((a) =>
-    [a.name, a.title, ...(a.languages ?? [])].join(" ").toLowerCase().includes(term),
-  );
+  const matches = agents.filter((a) => [a.name, a.title, ...(a.languages ?? [])].join(" ").toLowerCase().includes(term));
 
   return (
-    <div className="wrap py-12 md:py-20">
-      <h1 className="title-xl">Our agents</h1>
-      <p className="mt-4 max-w-xl text-xl text-muted-foreground">
-        Each listing has one agent who knows the home and shows you around it.
-      </p>
-
-      <Input
-        type="search"
-        aria-label="Search agents"
-        placeholder="Name, specialty or language"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        className="my-10 max-w-md rounded-full border-0 bg-muted px-5"
-      />
-
-      {error ? (
-        <LoadError title="Agents did not load" message={error.message} onRetry={refetch} retrying={isFetching} />
-      ) : isPending ? (
-        <LoadingSkeleton count={3} />
-      ) : matches.length === 0 ? (
-        <p className="py-10 text-lg text-muted-foreground">No agent matches that search.</p>
-      ) : (
-        <div className="grid grid-cols-2 gap-x-5 gap-y-12 lg:grid-cols-4">
-          {matches.map((agent) => (
-            <AgentCard key={agent._id} agent={agent} />
-          ))}
+    <div className="wrap min-h-[70svh] pt-8 pb-20 md:pt-12">
+      <div className="grid items-end gap-6 md:grid-cols-[1fr_20rem]">
+        <div>
+          <h1 className="title-xl">The people with the keys</h1>
+          <p className="mt-4 max-w-xl text-lg text-muted-foreground">
+            Each home has one agent who knows it and shows you around.
+          </p>
         </div>
-      )}
+        <Input
+          type="search"
+          aria-label="Search agents"
+          placeholder="Name, specialty or language"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </div>
+      <SampleNote className="mt-6" />
+
+      {ready && matches.length === 0 && <p className="py-14 text-lg">No agent matches that search.</p>}
+      <div className="mt-10 grid grid-cols-2 gap-x-5 gap-y-11 sm:grid-cols-3 md:gap-x-8 lg:grid-cols-5">
+        {matches.map((agent) => (
+          <AgentCard key={agent._id} agent={agent} />
+        ))}
+      </div>
     </div>
   );
 };

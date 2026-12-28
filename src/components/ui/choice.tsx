@@ -19,12 +19,12 @@ interface ChoiceProps {
 export const Segmented = ({ legend, options, value, onChange, className }: ChoiceProps) => {
   const name = useId();
   return (
-    <fieldset className={cn("flex rounded-full bg-muted p-1", className)}>
+    <fieldset className={cn("flex rounded-lg bg-muted p-1", className)}>
       <legend className="sr-only">{legend}</legend>
       {options.map((o) => (
         <label
           key={o.value}
-          className="relative grid h-9 flex-1 cursor-pointer place-items-center rounded-full px-5 font-medium has-focus-visible:ring-2 has-focus-visible:ring-ring"
+          className="relative grid h-10 flex-1 cursor-pointer place-items-center rounded-md px-5 font-semibold has-focus-visible:ring-2 has-focus-visible:ring-ring"
         >
           <input
             type="radio"
@@ -37,10 +37,10 @@ export const Segmented = ({ legend, options, value, onChange, className }: Choic
             <motion.span
               layoutId={name}
               transition={{ type: "spring", bounce: 0, duration: 0.35 }}
-              className="absolute inset-0 rounded-full bg-raised shadow-sm"
+              className="absolute inset-0 rounded-md bg-primary"
             />
           )}
-          <span className="relative">{o.label}</span>
+          <span className={cn("relative transition-colors", o.value === value && "text-primary-foreground")}>{o.label}</span>
         </label>
       ))}
     </fieldset>
@@ -57,7 +57,7 @@ export const Chips = ({ legend, options, value, onChange }: ChoiceProps) => {
         {options.map((o) => (
           <label
             key={o.value}
-            className="press flex h-11 cursor-pointer items-center rounded-full bg-muted px-4 has-checked:bg-foreground has-checked:text-background has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-background"
+            className="press flex h-11 cursor-pointer items-center rounded-md bg-muted px-4 font-medium has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-background"
           >
             <input
               type="radio"

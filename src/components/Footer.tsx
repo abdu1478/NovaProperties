@@ -3,8 +3,8 @@ import { COMPANY } from "@/constants/company";
 import { ROUTES } from "@/constants/routes";
 
 const LINKS = [
-  { label: "For sale", to: `${ROUTES.PROPERTIES}?type=buy` },
-  { label: "For rent", to: `${ROUTES.PROPERTIES}?type=rent` },
+  { label: "Homes for sale", to: `${ROUTES.PROPERTIES}?type=buy` },
+  { label: "Homes to rent", to: `${ROUTES.PROPERTIES}?type=rent` },
   { label: "Saved homes", to: ROUTES.FAVORITES },
   { label: "Agents", to: ROUTES.AGENTS },
   { label: "About", to: ROUTES.ABOUT },
@@ -12,29 +12,30 @@ const LINKS = [
 ];
 
 const Footer = () => (
-  <footer className="bg-card text-sm text-muted-foreground">
-    <div className="wrap grid gap-6 py-10 md:grid-cols-[1fr_auto]">
+  <footer className="border-t-8 border-plaster">
+    <div className="wrap grid gap-10 py-12 md:grid-cols-[1fr_auto] md:gap-20">
+      <address className="not-italic">
+        <a href={COMPANY.phoneHref} className="price rounded text-2xl">
+          {COMPANY.phone}
+        </a>
+        <a href={`mailto:${COMPANY.email}`} className="mt-2 block w-fit rounded underline underline-offset-4">
+          {COMPANY.email}
+        </a>
+        <p className="mt-4 text-muted-foreground">{COMPANY.address.join(", ")}</p>
+      </address>
       <nav aria-label="Footer">
-        <ul className="flex flex-wrap gap-x-6 gap-y-3">
+        <ul className="grid grid-cols-2 gap-x-12 gap-y-1">
           {LINKS.map(({ label, to }) => (
             <li key={label}>
-              <Link to={to} className="rounded hover:text-foreground">
+              <Link to={to} className="inline-block rounded py-1.5 hover:text-amber">
                 {label}
               </Link>
             </li>
           ))}
         </ul>
       </nav>
-      <address className="flex flex-wrap gap-x-6 gap-y-3 not-italic">
-        <a href={COMPANY.phoneHref} className="rounded hover:text-foreground">
-          {COMPANY.phone}
-        </a>
-        <a href={`mailto:${COMPANY.email}`} className="rounded hover:text-foreground">
-          {COMPANY.email}
-        </a>
-      </address>
-      <p className="md:col-span-2">
-        {COMPANY.address.join(", ")}. © {new Date().getFullYear()} {COMPANY.name}.
+      <p className="text-sm text-muted-foreground md:col-span-2">
+        © {new Date().getFullYear()} {COMPANY.name}
       </p>
     </div>
   </footer>
