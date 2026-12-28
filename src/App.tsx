@@ -1,3 +1,4 @@
+import { MotionConfig } from "framer-motion";
 import { ErrorBoundary } from "react-error-boundary";
 import { RouterProvider } from "react-router-dom";
 import ErrorFallback from "@/components/Shared/ErrorFallback";
@@ -11,7 +12,9 @@ const App = () => (
     <ErrorBoundary FallbackComponent={ErrorFallback}>
       <AuthProvider>
         <FavoritesProvider>
-          <RouterProvider router={router} />
+          <MotionConfig reducedMotion="user">
+            <RouterProvider router={router} />
+          </MotionConfig>
         </FavoritesProvider>
       </AuthProvider>
     </ErrorBoundary>

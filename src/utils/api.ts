@@ -13,9 +13,12 @@ const toError = (err: unknown, fallback: string): Error => {
   return err instanceof Error ? err : new Error(fallback);
 };
 
+// A sleeping server can take a minute to answer, so the page stops waiting before that.
+const TIMEOUT = 20_000;
+
 const get = async <T>(path: string, fallback: string): Promise<T> => {
   try {
-    const { data } = await axios.get<T>(`${API_BASE_URL}${path}`);
+    const { data } = await axios.get<T>(`${API_BASE_URL}${path}`, { timeout: TIMEOUT });
     return data;
   } catch (err) {
     throw toError(err, fallback);
@@ -33,9 +36,6 @@ const authHeaders = async () => {
 // The API returns 14 listings unless asked for more, and 50 at most.
 export const fetchAllProperties = () =>
   get<{ data: Property[]; total: number }>("/properties?limit=50", "Listings could not be loaded.");
-
-export const fetchFeaturedProperties = () =>
-  get<Property[]>("/properties/featured", "Listings could not be loaded.");
 
 export const fetchIndividualProperty = (id: string) =>
   get<Property>(`/properties/${id}`, "This listing could not be loaded.");

@@ -34,23 +34,22 @@ interface AuthLayoutProps {
 }
 
 const AuthLayout = ({ title, intro, footer, children }: AuthLayoutProps) => (
-  <div className="grid min-h-svh lg:grid-cols-2">
-    <div className="flex flex-col px-6 py-8 sm:px-12">
-      <Link to={ROUTES.HOME} aria-label="Nova Properties home" className="self-start rounded text-primary dark:text-foreground">
-        <Logo />
-      </Link>
-      <div className="mx-auto my-auto w-full max-w-sm py-12">
+  <div className="flex min-h-svh flex-col items-center bg-card px-4 py-8">
+    <Link to={ROUTES.HOME} aria-label="Nova Properties home" className="rounded-md">
+      <Logo />
+    </Link>
+    <div className="my-auto w-full max-w-md py-8">
+      <div className="rounded-3xl bg-background p-7 sm:p-10">
         <h1 className="title-lg">{title}</h1>
         <p className="mt-3 text-muted-foreground">{intro}</p>
         <div className="mt-8">{children}</div>
-        <Button variant="outline" size="lg" className="mt-4 w-full" onClick={signInWithGoogle}>
+        <Button variant="secondary" size="lg" className="mt-3 w-full" onClick={signInWithGoogle}>
           <GoogleIcon />
           Continue with Google
         </Button>
-        <p className="mt-8 text-muted-foreground">{footer}</p>
       </div>
+      <p className="mt-6 text-center text-muted-foreground">{footer}</p>
     </div>
-    <img src="/hero-1920.webp" alt="" className="hidden size-full object-cover lg:block" />
   </div>
 );
 

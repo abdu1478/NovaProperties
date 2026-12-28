@@ -16,6 +16,7 @@ export interface Property {
   address?: string;
   agentId?: string;
   parking?: string;
+  featured?: boolean;
   createdAt?: string;
 }
 
